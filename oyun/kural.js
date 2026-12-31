@@ -1,7 +1,9 @@
 // Avlunun haritası ve kuralları. Çizim yok; ileride iki telefonda aynı sonucu verebilsin diye ayrı durur.
 export const CAN=6,HIZ=4.3,YER=17,SICRA=6.7,ISIK_SURE=7,ISIK_SOGU=1.1;
 // [sol, sağ, üst] metre
-export const YERLER=[[-9,17.4,0],[17.4,18.6,.4],[18.6,19.8,.8],[19.8,27,1.2],[39,47,1.2],[47,65,4],[72.6,102.6,4],[138,164,0]];
+export const YERLER=[[-9,17.4,0],[17.4,18.6,.4],[18.6,19.8,.8],[19.8,27,1.2],[39,47,1.2],[47,65,4],[72.6,102.6,4],[138,164,0],[196.4,203.6,0],[203.6,205.4,0],[205.4,212.6,0],[212.6,214.4,0],[214.4,221.6,0],[228,284,0]];
+export const GOL={x0:198.2,x1:219.8,y:0,p0:196.4,del:[[203.6,205.4],[212.6,214.4]]},BULUS={x0:243.4,x1:268.6,y:0,m:256};   // göl iskelesi, buluşma adası
+export const iskeleKir=v=>{for(const q of YERLER)if(q[0]===203.6||q[0]===212.6)q[2]=v?-99:0};
 export const ODA={x0:140.6,x1:160.4,y:0};                      // mezar odası
 export const LEVHA=[[29.6,1.2],[33,1.65],[36.4,1.45]],LG=.88;      // ışıkla beliren taşlar
 export const BUL={stel:76.3,kol:78.7,tas:83,yazit:86.2},TASH=2.5;   // zincirle kalkan taş ve yazıt
@@ -25,6 +27,7 @@ export function tasAdim(dt,cek,kis,olay){const o=D.tas;D.tas=sik(o+(D.coz||cek?d
  tasIt(kis,dt)}
 export function tasIt(kis,dt){if(D.tas<.76)for(const k of kis){const u=k.x-BUL.tas;if(k.y>3&&Math.abs(u)<1.1){k.x+=(u<0?-1:1)*Math.min(1.1-Math.abs(u),dt*7);k.vx=0}}}
 function kisiAdim2(k,g,dt,olay){
+ if(k.d==='tutsak'||k.d==='boyun'||k.d==='sonvur'){k.vx=k.vy=k.itme=0;k.koru=1;if(k.d==='tutsak')k.st+=dt;return}
  if(k.ad==='aragon'){k.yorgun=Math.max(0,(k.yorgun||0)-dt);if(k.d!=='cek')k.guc=Math.min(1,(k.guc??1)+dt/3.5);
   if(k.d==='cek'){k.st+=dt;k.vx=k.itme=0;k.yon=1;k.x+=(BUL.kol-k.x)*Math.min(1,dt*10);k.koru=Math.max(k.koru,.1);k.guc=Math.max(0,k.guc-dt/30);if(!g.tut||D.coz||k.guc<=0){if(k.guc<=0){k.yorgun=1.8;olay('yoruldu',k)}gec(k,'yer')}return}
   if(g.tut&&k.d==='yer'&&!D.coz&&k.yorgun<=0&&Math.abs(k.x-BUL.kol)<1.1&&k.y>3){gec(k,'cek');olay('cek',k);return}}
@@ -81,7 +84,7 @@ function kisiAdim2(k,g,dt,olay){
   if(k.y<=h&&k.vy<=0){k.y=h;if(k.vy<-3)olay('in',k);k.vy=0;if(k.d==='hava')gec(k,'yer')}}
  else{if(h>-50){k.y+=Math.min(h-k.y,dt*4.5);if(h-k.y<.01)k.y=h}k.vy=0;if(k.d==='hava')gec(k,'yer')}
  if(k.y<=h+.001&&!(k.x>UCUR[0]&&k.x<UCUR[1])&&!LEVHA.some(([m])=>Math.abs(k.x-m)<1)&&h>-50&&zemin(k.x-.7)>-50&&zemin(k.x+.7)>-50)k.guvenli=k.x;
- if(k.y<-5.5){olay('uctu',k);k.x=k.guvenli;k.y=zemin(k.x);k.vx=k.vy=k.itme=0;k.koru=1.2;if(k.ad==='aragon'&&--k.can<=0){k.can=1}gec(k,'yer')}
+ if(k.y<(k.x>190?-2.7:-5.5)){olay('uctu',k);k.x=k.guvenli;k.y=zemin(k.x);k.vx=k.vy=k.itme=0;k.koru=1.2;if(k.ad==='aragon'&&--k.can<=0){k.can=1}gec(k,'yer')}
 }
 /* önünde tutunulacak yükseklikte duvar var mı */
 function duvarVar(k,y){const x=k.x+y*.75;for(const[a,b,u]of YERLER)if(x>=a&&x<b&&u>k.y+1.4&&u<k.y+3.4)return true;return false}

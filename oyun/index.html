@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid var(--bor);outline-offset:3px}
 #ikiY{min-height:2.7em}#kod{font-size:38px;letter-spacing:.16em;line-height:1;margin:0 0 12px;color:#fff6dc}#kodgir{font:inherit;font-size:24px;letter-spacing:.14em;text-transform:uppercase;width:150px;min-height:46px;padding:4px 12px;margin:0 10px 10px 0;border:2px solid var(--mur);border-radius:4px;background:var(--kag);color:var(--mur)}#kodgir:focus-visible{outline:3px solid #d9b9ae;outline-offset:2px}
 #molaE p{margin:0;min-height:0}#molaE p:empty{display:none}#molaG{font-size:15px;color:#dccfb6}
 @media(prefers-reduced-motion:reduce){.guc::after{animation:none!important}}
-</style></head><body>
+[data-bulus] #tuslar>button,[data-bulus] #can,[data-bulus] #es2,[data-bulus] #es,[data-bulus] #hud>img,[data-bulus="2"] #tuslar{display:none!important}</style></head><body>
 <canvas id="c"></canvas>
 <div id="tuslar" hidden>
 <div id="joyalan" role="application" aria-label="Yürüme çubuğu: yana it yürü, yukarı it tırman"><div id="joy"><i></i><b></b></div></div>
@@ -91,16 +91,16 @@ button:focus-visible{outline:3px solid var(--bor);outline-offset:3px}
 <div id="es" aria-hidden="true"><img class="a" src="resim/yuz-aragon.webp" alt=""><img class="m" src="resim/yuz-meri.webp" alt=""></div>
 <div id="hud" hidden><img class="a" src="resim/yuz-aragon.webp" alt="Aragon"><img class="m" src="resim/yuz-meri.webp" alt="Meri"><div id="can"></div><div id="es2"><img class="a2" src="resim/yuz-aragon.webp" alt="Aragon"><img class="m2" src="resim/yuz-meri.webp" alt="Meri"><span></span></div><div class="sg"><span id="hat"></span><button id="ses" aria-pressed="true">Ses açık</button><button id="mola">Mola</button></div></div>
 <div id="boss"><span>Taş bekçi</span><div><i></i><u></u><u></u></div></div><div id="sifre" hidden></div><div id="guc"><div></div></div><div id="dusman"><div id="dc"></div></div><div id="yazi" role="status"></div>
-<div id="giris"><div id="kutu"><h1>Meher Kapı<small>İki Yaka</small></h1><div id="ana"><p>Avlu denemesi. Aragon sende, Meri yanında.</p><div id="bekle"><span id="dolu"></span></div><button class="ana" id="basla" hidden>Avluya gir</button><button id="oda" hidden>Taş bekçi</button><button id="iki" hidden>İki telefonla oyna</button></div>
+<div id="giris"><div id="kutu"><h1>Meher Kapı<small>İki Yaka</small></h1><div id="ana"><p>Aragon sende. Meri, tabletinden yansıyan ışık olarak yanında.</p><div id="bekle"><span id="dolu"></span></div><button class="ana" id="basla" hidden>Avluya gir</button><button id="oda" hidden>Taş bekçi</button><button id="gol" hidden>Göl canavarı</button><button id="iki" hidden>İki telefonla oyna</button></div>
 <div id="ikiE" hidden><p id="ikiY" role="status">Biriniz oda açıp Aragon olur, öteki katılıp Meri olur.</p>
 <div id="ikiS"><button class="ana" id="odaAc">Oda aç, Aragon ol</button><button id="katilA">Katıl, Meri ol</button></div>
 <div id="odaK" hidden><div id="kod"></div><button class="ana" id="gonder">Bağlantıyı gönder</button></div>
 <div id="katilK" hidden><input id="kodgir" aria-label="Oda kodu" placeholder="KOD" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="ana" id="katil">Katıl</button></div>
-<div id="ikiB" hidden><button class="ana" id="basla2">Avluya gir</button><button id="oda2">Taş bekçi</button></div>
+<div id="ikiB" hidden><button class="ana" id="basla2">Avluya gir</button><button id="oda2">Taş bekçi</button><button id="gol2">Göl canavarı</button></div>
 <button id="ikiGeri">Geri</button></div></div></div>
 <div id="molaE" class="orta" hidden><h2>Mola</h2><p id="molaY"></p><div id="hiz">Oyun hızı <button data-h="1.5">1.5x</button><button data-h="1.75">1.75x</button><button data-h="2">2x</button></div><div><button class="ana" id="devam">Devam et</button><button id="bas2">Baştan başla</button></div><p id="molaG" hidden></p></div>
 <div id="kopuk" class="orta" hidden><h2 id="kopukY">Bağlantı koptu. Yeniden bağlanıyor…</h2><p>Oyun kaldığı yerde bekliyor.</p><button id="kopukC">Oyundan çık</button></div>
-<div id="sonuc" class="orta" hidden><h2>Taş bekçi yıkıldı.</h2><p>Kapı iki kişiye açıldı, bekçi iki kişiye yenildi.</p><p id="sonucY" hidden>Aragon’un telefonu yeniden başlatabilir.</p><div><button class="ana" id="yeniden">Baştan oyna</button></div></div>
+<div id="sonuc" class="orta" hidden><h2>Birinci bölümün sonu</h2><p>Su araya girdi. Işık ikisinde de yanıyor.</p><p id="sonucY" hidden>Aragon’un telefonu yeniden başlatabilir.</p><div><button class="ana" id="yeniden">Baştan oyna</button></div></div>
 <div id="cevir">Telefonu yan çevir</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script>addEventListener("error",e=>{if(window.hazir)return;const b=document.getElementById("bekle"),m=e.message||(e.target&&e.target.src?"dosya gelmedi, "+e.target.src.split("/").pop():"bilinmeyen hata");b.style.cssText="height:auto;border:0;width:auto";b.textContent=/webgl/i.test(m)?"Bu tarayıcı 3D çizimi açamadı. Chrome ya da Safari ile dene.":"Açılamadı: "+m+". Sayfayı yenile."},true)</script>

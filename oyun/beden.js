@@ -53,7 +53,7 @@ class Kumas{
  adim(dt,zaman,ileri,es0,yer,K,hava){
   const{SX,SY,N,P,Po,ka,kapsul}=this,m=this.kemik.matrixWorld,[,,,,,,,,,g1,g2,g3]=V;
   this.kemik.getWorldPosition(g3);
-  if(this.ilk){for(let k=0;k<N;k++){P[k].applyAxisAngle(Y,Math.atan2(ileri.x,ileri.z)).add(g3);Po[k].copy(P[k])}this.ilk=false}
+  if(this.ilk){this.R0||=P.map(q=>q.clone());for(let k=0;k<N;k++){P[k].copy(this.R0[k]).applyAxisAngle(Y,Math.atan2(ileri.x,ileri.z)).add(g3);Po[k].copy(P[k])}this.ilk=false}
   else if(this.kok.distanceToSquared(g3)>.6){g1.copy(g3).sub(this.kok);for(let k=0;k<N;k++){P[k].add(g1);Po[k].add(g1)}}
   else{g1.copy(g3).sub(this.kok);g1.y*=.8;g1.x*=.3;g1.z=0;for(let k=SX+1;k<N;k++){P[k].add(g1);Po[k].add(g1)}}  // beden sıçrarken kumaş geride savrulmasın
   const yc=hava?17:11;this.kok.copy(g3);
@@ -130,6 +130,9 @@ export class Aragon extends Beden{
   else if(d==='karsi2'){ek='yatayd';et=YATAY(s);hz=30;this.don=-Math.PI*2*yumu(s/.26)*k.yon}
   else if(d==='dalis'){ek='havavur';et=k.indi?DAL1(s):DAL0(s);hz=34;eg=k.indi?.3*(1-s/.4):.2}
   else if(d==='asir'){const u=sik(s/k.sureA);this.takla=Math.PI*2*yumu((u-.08)/.8);this.topla=Math.sin(Math.PI*sik((u-.06)/.86));ek='zipla';et=.33;hz=30}
+  else if(d==='tutsak'){ek='yara';et=.30+.05*Math.sin(t*7);this.topla=.16+.12*Math.sin(t*5.3);hz=16;eg=-.25;this.zh=(k.zz||0)-.1;this.duz=1}
+  else if(d==='boyun'){this.zh=(k.zz||0)-.1;if(k.kos){ek='tirman';et=.16+.40*Math.abs(((t*1.9)%2)-1);hz=18;eg=.25;this.duz=1}}
+  else if(d==='sonvur'){ek='havavur';et=DAL0(s*.36);hz=30;eg=.15;this.zh=(k.zz||0)-.1}
   if(ek);else if(d==='vur1'){ek='vur';et=VUR1(s)}else if(d==='vur2'){ek='vur';et=VUR2(s)}else if(d==='vur3'){ek='inis';et=VUR3(s)}else if(d==='hvur'){ek='havavur';et=HVUR(s)}
   else if(d==='kacin'){ek='kacin';et=s*.95;hz=30;eg=.25}else if(d==='kalkan'&&s<.01+k.sars){ek='blokvur';et=.38-(k.sars-s)}else if(d==='yara'){ek='yara';et=.08+s*1.1;hz=26}else if(d==='dus'){ek='ol';et=Math.min(.8,s)}else if(d==='kalk'){ek='kalk';et=s*2.1;hz=9}
   this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.45,egil:eg+(d==='yer'&&this.hv>3?.07:0)});kenarEl(this,k);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir();{const g=!!ke||d==='cek';this.kilic.visible=!g;this.kin.visible=g}
@@ -160,12 +163,20 @@ export class Asker extends Beden{
   this.kilic.children[0].material.userData.u.uBordo.value=this.kizil}
  uc(o){return this.kilic.localToWorld(o.set(0,.8,0))}
 }
+/* Meri adaya kadar tabletten yansıyan ışık suretidir: 1 suret, 0 gerçek */
+export const SURET={value:1};
+const SRT=`if(uSuret>.001){float fr=pow(1.-ndv,1.7);float tr=smoothstep(.55,1.,sin(vDP.y*34.-uZaman*2.6+sin(vDP.x*3.)));float al=dot(son,vec3(.3,.59,.11));vec3 isk=mix(vec3(.80,.70,.52),vec3(1.,.972,.89),clamp(al*1.25+fr*.6,0.,1.));son=mix(son,isk,uSuret*(.30+.50*fr+.16*tr));float ayak=smoothstep(uYer-.05,uYer+.75,vDP.y);diffuseColor.a=mix(1.,(.62+.36*fr+.08*tr)*mix(.12,1.,ayak),uSuret);}`;
+export const YERM={value:0};
+export function suretYap(m){const eski=m.onBeforeCompile,a=m.customProgramCacheKey();m.transparent=true;m.userData.sr=1;m.onBeforeCompile=q=>{eski(q);q.uniforms.uSuret=SURET;q.uniforms.uYer=YERM;q.fragmentShader=q.fragmentShader.replace('uniform float uBordo','uniform float uSuret,uYer;uniform float uBordo').replace('vec3 uzak=mix(vec3(.80,.735,.62)',SRT+'\n vec3 uzak=mix(vec3(.80,.735,.62)')};m.customProgramCacheKey=()=>a+'suret';m.needsUpdate=true;return m}
 export class Meri extends Beden{
  constructor(sahne){super(sahne,'meri',-.55);this.tablet=sert('tablet',{renk:0xe2d2b2});sahne.add(this.tablet);
   this.kok.rotation.y=0;this.dis.position.set(0,0,0);this.dis.updateMatrixWorld(true);const K=this.K,ters=K.Head.matrixWorld.clone().invert(),tut=[];
   for(let i=0;i<=10;i++){const a=(i/10*2-1)*1.25;tut.push(v3(Math.sin(a)*.112,1.652-.012*Math.abs(Math.sin(a)),.045-Math.cos(a)*.125).applyMatrix4(ters))}
   this.ortu=new Kumas(sahne,{SX:10,SY:15,boy:1.22,ust:.26,genis:.74,arka:.26,kemik:K.Head,noktalar:tut,kapsul:[['Neck','Head',.135],['LeftArm','RightArm',.13],['Spine1','Neck',.205],['Hips','Spine1',.19]],mal:gravur({renk:0xfdf6e6,iki:true,karakter:true,kumas:true}),tur:2});
-  this.kal=0;this.isik=0;this.yy=0;this.ekler=[this.tablet,this.ortu.ag]}
+  this.kal=0;this.isik=0;this.yy=0;this.ekler=[this.tablet,this.ortu.ag];this.gl=[];this.dis.traverse(o=>{if(o.isMesh){suretYap(o.material);this.gl.push(o)}});suretYap(this.ortu.ag.material);this.gl.push(this.ortu.ag);
+  this.hale=new THREE.Mesh(new THREE.PlaneGeometry(2.5,3.1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{a:SURET,t:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float a,t;void main(){float r=length(v*vec2(1.,.92));float an=atan(v.x,v.y);float is=.5+.5*sin(an*18.+t*.7)*sin(an*7.-t*.4);float k=smoothstep(1.,.15,r)*(.62+.38*is*smoothstep(.2,.9,r));gl_FragColor=vec4(1.,.965,.86,k*.50*a);}'}));this.hale.renderOrder=-1;sahne.add(this.hale)}
+ /* suret: 1 ışık, 0 gerçek */
+ suretAyar(v,yer,t){SURET.value=v;YERM.value=yer;for(const o of this.gl)o.castShadow=v<.5;this.hale.visible=v>.02;this.hale.material.uniforms.t.value=t;this.hale.position.set(this.dis.position.x,this.dis.position.y+1.02,this.dis.position.z-.45)}
  guncelle(k,dt,t,yer,yanik,yay){const y=k.d==='isik',d=k.d,duser=['dus','kalk','yara','kacin'].includes(d),nisan=!!yay&&(k.ger>0||k.atT<.9)&&(d==='yer'||d==='hava');this.kal+=((y?1:0)-this.kal)*Math.min(1,dt*9);
   let ek=null,et=0;const ke=kenarPoz(this,k,k.st);this.topla=k.d==='tutun'?.16:0;let hz=20,eg=0;if(ke)[ek,et]=ke;else if(d==='dus'){ek='ol';et=Math.min(.8,k.st)}else if(d==='kalk'){ek='kalk';et=k.st*2.1;hz=9}else if(d==='yara'){ek='yara';et=.08+k.st*1.1;hz=26}else if(d==='kacin'){ek='kacin';et=k.st*.95;hz=30;eg=.25}if(nisan)this.duz=1;
   this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,egil:eg});const tu=!!ke||duser;const K=this.K,I=this.ileri,D=this.dis.position,h=V[11];
