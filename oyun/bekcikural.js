@@ -51,6 +51,6 @@ export function bekciDarbe(e,k,olay){const Y=ODA.y;if(['bekle','olu'].includes(e
  if(e.d==='supur'&&Math.abs(e.hx-k.x)<.8&&k.y<Y+.75)vurul(k,e,1,e.yon*5.5,olay,false)}
 /* ok bekçiye değince: ışık oku saplanan yumruğu yumuşatır, yumuşak yere her ok işler */
 export function bekciOk(e,g,x,yon,olay){if(e.d==='olu'||e.d==='bekle')return;const q={x,y:e.d==='diz'?e.y+1.35:e.d==='sapli'?e.y+.9:e.y+2.3,ad:'bekci',itme:yon,oy:yon};
- if(e.d==='sapli'){if(!e.isikli){if(g)bekciIsik(e,e.hx,olay);else olay('oksek',q);return}e.kol-=g?1.5:.5;olay('okisabet',q);if(e.kol<=0){e.isikli=false;gec(e,'diz');olay('bdiz',e)}return}
+ if(e.d==='sapli'){if(!e.isikli){if(g)bekciIsik(e,e.hx,olay);else olay('oksek',q);return}e.kol-=g?2.5:.9;olay('okisabet',q);if(e.kol<=0){e.isikli=false;gec(e,'diz');olay('bdiz',e)}return}
  if(e.d!=='diz'){olay('oksek',q);return}
- e.can-=g?3:1;olay('okisabet',q);if(e.faz===2&&e.can<=0){e.can=0;gec(e,'olu');e.dalga=[];e.kaya=[];olay('byikil',e)}}
+ e.can-=g?4.5:1.6;olay('okisabet',q);if(e.faz===2&&e.can<=0){e.can=0;gec(e,'olu');e.dalga=[];e.kaya=[];olay('byikil',e)}}

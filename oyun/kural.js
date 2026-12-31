@@ -158,16 +158,17 @@ function coz(e,olay){if(e.st>e.sure){gec(e,'sersem');e.sure=.45;olay('cozuldu',e
 export function zirhAc(e,x,olay){if(e.d==='olu'||e.d==='bekle'||Math.abs(e.x-x)>8)return false;if(e.zirh>0){e.zirh=0;if(e.d!=='don'){gec(e,'sersem');e.sure=2.1}olay('zirhac',e);return true}
  if(e.d!=='saldir'&&e.d!=='don'){gec(e,'sersem');e.sure=e.ad==='kurt'?1.7:.9;return true}return false}
 /* ---- Meri'nin savaşı ---- */
-export const OK={ger:.60,sogu:.30,hiz:24,erim:11.5},BUYU={yag:2.4,kub:5.5,kut:9},KUBR=2.7;
+/* yara: hızlı ok, ışık oku; catlat: zırhı kaç hızlı ok kırar */
+export const OK={yara:2,gyara:6,catlat:5,ger:.52,sogu:.28,hiz:24,erim:11.5},BUYU={yag:2.4,kub:5.5,kut:9},KUBR=2.7;
 /* ışık oku zırhı açar, hızlı ok yalnız yaralar; hızlı ok düşmanı duraksatmaz ki kılıç da işe yarasın */
-export function okVur(e,g,yon,olay,yara=g?3:1){if(e.d==='olu')return;e.oy=yon;e.kin=Math.min(.4,(e.kin||0)+(g?.2:.08));
+export function okVur(e,g,yon,olay,yara=g?OK.gyara:OK.yara){if(e.d==='olu')return;e.oy=yon;e.kin=Math.min(.4,(e.kin||0)+(g?.2:.08));
  if(e.d==='bekle'||e.d==='ulu'){const b=e.d==='bekle';gec(e,'yer');e.bek=.6;if(b)olay(e.ad==='kurt'?'kgordu':'gordu',e)}
- if(e.zirh>0){if(g)zirhAc(e,e.x,olay);else olay('oksek',e);return}
+ if(e.zirh>0){if(!g){e.cat=(e.cat||0)+1;if(e.cat<OK.catlat){olay('oksek',e);return}}e.cat=0;zirhAc(e,e.x,olay);if(!g)return;yara*=.5}
  e.can-=yara*(e.d==='sersem'||e.d==='don'?1.5:1);if(e.can<=0){e.can=0;gec(e,'olu');olay('oldu',e);return}
  if(e.d!=='don'){if(e.ad==='kurt'&&e.d==='saldir'){gec(e,'sersem');e.sure=.9;e.itme=yon*3.5;olay('havada',e)}else if(g){if(!(e.d==='hazir'&&e.agir)&&e.d!=='saldir')gec(e,'yara');e.itme=yon*2.6}else e.itme=yon*.5}
  olay('okisabet',e)}
 /* ok yağmuru: alanın içindekilere küçük küçük iner, ilk damla zırhı söker */
-export function yagmurVur(E,x,olay){for(const e of E)if(e.d!=='olu'&&e.d!=='bekle'&&Math.abs(e.x-x)<3.3){if(e.zirh>0)zirhAc(e,e.x,olay);else okVur(e,false,e.x<x?-1:1,olay,1.15)}}
+export function yagmurVur(E,x,olay){for(const e of E)if(e.d!=='olu'&&e.d!=='bekle'&&Math.abs(e.x-x)<3.3){if(e.zirh>0)zirhAc(e,e.x,olay);else okVur(e,false,e.x<x?-1:1,olay,2)}}
 /* kubbe: düşmanı dışarı iter */
 export function kubbeIt(E,k,dt){for(const e of E){if(e.d==='olu'||e.d==='bekle'||e.ad==='bekci')continue;const u=e.x-k.x,s=KUBR+.25-Math.abs(u);if(s>0&&Math.abs(e.y-k.y)<2){e.x+=(u<0?-1:1)*Math.min(s,dt*7);if(e.d==='saldir'){gec(e,'sersem');e.sure=.5}}}}
 /* düşman kime dönsün: her yeni hamlede yeniden seçer */
