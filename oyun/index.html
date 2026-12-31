@@ -88,6 +88,7 @@ button:focus-visible{outline:3px solid var(--bor);outline-offset:3px}
 <div id="sonuc" class="orta" hidden><h2>Taş bekçi yıkıldı.</h2><p>Kapı iki kişiye açıldı, bekçi iki kişiye yenildi.</p><p id="sonucY" hidden>Aragon’un telefonu yeniden başlatabilir.</p><div><button class="ana" id="yeniden">Baştan oyna</button></div></div>
 <div id="cevir">Telefonu yan çevir</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script>addEventListener("error",e=>{if(window.hazir)return;const b=document.getElementById("bekle"),m=e.message||(e.target&&e.target.src?"dosya gelmedi, "+e.target.src.split("/").pop():"bilinmeyen hata");b.style.cssText="height:auto;border:0;width:auto";b.textContent=/webgl/i.test(m)?"Bu tarayıcı 3D çizimi açamadı. Chrome ya da Safari ile dene.":"Açılamadı: "+m+". Sayfayı yenile."},true)</script>
 <script src="peerjs.min.js"></script>
 <script src="modeller.js"></script>
 <script type="module" src="oyun.js"></script>
