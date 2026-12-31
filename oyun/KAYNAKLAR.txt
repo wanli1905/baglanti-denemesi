@@ -1,0 +1,5 @@
+Bu bir oyun denemesidir.
+Aragon modeli: Tripo AI ücretsiz sürümüyle üretildi, geçicidir.
+İnsan hareketlerinin bir kısmı: Universal Animation Library, CC0.
+Bağlantı: PeerJS, MIT (peerjs-LICENSE.txt).
+Çizim: three.js, MIT.
