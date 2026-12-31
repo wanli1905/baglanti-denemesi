@@ -15,13 +15,17 @@ for(const id of DG){const b=$(id),ac=e=>{e.preventDefault();try{b.setPointerCapt
 /* yürüme çubuğu: yeri sabit; yukarı itince tırmanır ve duvara koşar */
 const joy={x:0,y:0,id:null},JR=33,jA=$('joyalan'),jT=$('joy'),jU=jT.firstElementChild;
 function joyBirak(){joy.id=null;joy.x=joy.y=0;jU.style.transform='';jT.classList.remove('bas')}
-function joyCek(ev){const r=jT.getBoundingClientRect(),dx=ev.clientX-r.left-r.width/2,dy=ev.clientY-r.top-r.height/2,k=Math.min(1,JR/(Math.hypot(dx,dy)||1));joy.x=dx*k/JR;joy.y=dy*k/JR;jU.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`}
-jA.addEventListener('pointerdown',ev=>{ev.preventDefault();if(joy.id!==null)return;joy.id=ev.pointerId;try{jA.setPointerCapture(ev.pointerId)}catch{}jT.classList.add('bas');joyCek(ev)});
+function joyCek(ev){const r=jT.getBoundingClientRect(),dx=ev.clientX-r.left-r.width/2,dy=ev.clientY-r.top-r.height/2,jr=JR*(r.width/108||1),k=Math.min(1,jr/(Math.hypot(dx,dy)||1));joy.x=dx*k/jr;joy.y=dy*k/jr;jU.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`}
+jA.addEventListener('pointerdown',ev=>{ev.preventDefault();joy.id=ev.pointerId;try{jA.setPointerCapture(ev.pointerId)}catch{}jT.classList.add('bas');joyCek(ev)});
 jA.addEventListener('pointermove',ev=>{if(ev.pointerId===joy.id)joyCek(ev)});
 for(const q of['pointerup','pointercancel','lostpointercapture'])jA.addEventListener(q,ev=>{if(ev.pointerId===joy.id)joyBirak()});
 jA.addEventListener('contextmenu',ev=>ev.preventDefault());
 const TUS={ArrowLeft:'sol',a:'sol',ArrowRight:'sag',d:'sag',ArrowUp:'zip',w:'zip',' ':'zip',j:'vur',x:'vur',k:'kacin',Shift:'kacin',l:'kalkan',c:'kalkan',e:'isik',i:'isik',q:'don',ArrowDown:'asa',s:'asa'},TUSM={vur:'mOk',kacin:'mKac',kalkan:'mIyi',isik:'mBu',don:'mDon'},tusAd=e=>{const a=TUS[e.key]||TUS[e.key.toLowerCase()];return M2()&&TUSM[a]||a};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const a=tusAd(e);if(o.oyunda&&P.acik&&e.key>='1'&&e.key<='6')isaretBas(+e.key-1);if(a&&o.oyunda){e.preventDefault();if(!bas[a])bir[a]=.15;bas[a]=true}});addEventListener('keyup',e=>{const a=tusAd(e);if(a)bas[a]=false});
+/* parmak kalktığı halde bırakma olayı gelmezse çubuğu yine de sıfırla */
+for(const q of['pointerup','pointercancel'])addEventListener(q,ev=>{if(ev.pointerId===joy.id)joyBirak()},true);
+for(const q of['touchend','touchcancel'])addEventListener(q,ev=>{if(joy.id!==null&&![...ev.touches].some(t=>jA.contains(t.target)))joyBirak()},{capture:true,passive:true});
+addEventListener('visibilitychange',joyBirak);addEventListener('orientationchange',joyBirak);
 addEventListener('blur',()=>{for(const k in bas)bas[k]=false;document.querySelectorAll('.tus').forEach(b=>b.classList.remove('bas'));joyBirak()});
 /* ---- durum ---- */
 const o=window.o={oyunda:false,dur:false,t:0,yavas:0,sine:0,yanik:0,kapi:-1,bitti:false,oda:false,rol:null,kop:false};
