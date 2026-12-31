@@ -1,7 +1,7 @@
 // Eşleme: oyunun o anki hâlini kısa bir pakete çevirir, öteki telefonda iki paket arasını doldurur. Çizim yok.
 const y3=v=>typeof v==='number'?Math.round(v*1000)/1000:v;
 // taşınan alanlar: ilk grup iki paket arasında doldurulur, ikinci grup eski paketten okunur
-const AR=[['x','y','vx','vy','zz'],['yon','d','kos','can','sars','indi','kenar','tepe','guc','koru','kac','kut','kilis']];
+const AR=[['x','y','vx','vy','zz'],['yon','d','kos','can','sars','indi','kenar','tepe','guc','koru','kac','kut','kilis','celik']];
 const ME=[['x','y','vx','vy'],['yon','d','kenar','tepe','yuz','can','ger','atT','nis','yap','isi']];
 const DU=[['x','y','vx','hx','hy','hz','egim','ax'],['yon','d','can','zirh','agir','say','bek','sure','faz','isikli','isikT','tur','kol','hd','tir','kutlu','isa']];
 export const TIP={ar:AR,me:ME,du:DU};
