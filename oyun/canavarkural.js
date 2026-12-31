@@ -59,7 +59,7 @@ export function canavarAdim(e,h,dt,olay,k=h,g={}){
  else if(e.d==='tut'){tx=e.x-s*2.9+.25*Math.sin(e.st*2.2);ty=3.5+.3*Math.sin(e.st*3.1);ex=-.12+.14*Math.sin(e.st*4.3);hizi=3.6;e.sik+=dt;if(e.sik>3){e.sik=0;if(k.can>1){k.can--;olay('csik',k)}}
   k.d='tutsak';k.yon=s;k.x=e.hx-s*.12;k.y=e.hy-1.18;k.zz=e.hz+.26}
  else if(e.d==='buz'){tx=e.x-s*3.3;ty=2.55;ex=.10;hizi=3;hz=-.1;const H=egri(e);
-  if(e.st<.55&&k.d==='tutsak'){k.y=e.hy-1.3-e.st*1.2}else{if(k.d!=='boyun'){gec(k,'boyun');olay('cbin',e)}k.st+=dt;const o0=e.tir;if(e.tir<1){e.tir=Math.min(1,e.tir+(g.it?dt*.27:0)+(g.bas?.055:0));k.kos=e.tir>o0?1:0;if(e.tir>=1)olay('ctepe',e)}
+  if(e.st<.55&&k.d==='tutsak'){k.y=e.hy-1.3-e.st*1.2}else{if(k.d!=='boyun'){gec(k,'boyun');olay('cbin',e)}k.st+=dt;const o0=e.tir;if(e.tir<1){e.tir=Math.min(1,e.tir+dt*.3+(g.bas?.05:0));k.kos=e.tir>o0?1:0;if(e.tir>=1)olay('ctepe',e)}
    const u=.30+.66*e.tir,[x,y,z]=egriNokta(H,u),r=ic(.62,.30,u),[x2,y2]=egriNokta(H,Math.min(1,u+.03));k.yon=-s;k.x=x;k.y=y+r*(e.tir<1?.72:.95);k.zz=z;k.dik=Math.atan2(y2-y,Math.abs(x2-x));
    if(e.tir>=1){k.kos=0;if(e.kutlu&&g.bas&&e.bekv){gec(e,'sonvur');gec(k,'sonvur');k.x0=k.x;k.y0=k.y;olay('csonvur',e)}e.bekv=e.kutlu}}}
  else if(e.d==='sonvur'){tx=e.hx;ty=e.hy;ex=.10;const u=sik(e.st/.62);k.x=ic(k.x0,e.hx-s*.1,u);k.y=ic(k.y0,e.hy+.32,u)+1.45*4*u*(1-u);k.zz=e.hz;k.st+=dt;if(u>=1){e.can=0;gec(e,'olu');olay('colu',e)}}
@@ -75,7 +75,7 @@ export function canavarIsik(e,x,olay){
  if(e.d==='tut')return canavarDon(e,olay);
  if(e.d==='buz'){if(!e.kutlu){e.kutlu=1;olay('ckutlu',e)}return true}
  if(!['hazir','sapli','asili'].includes(e.d)||e.isikli)return false;e.isikli=true;e.isikT=e.st;isaKoy(e,olay);olay('ckor',e);if(e.d==='hazir')gec(e,'sende');return true}
-const ERIM={vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1]};
+const ERIM={vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1],hvur2:[1.9,.08,.24,1],hvur3:[2.1,.16,.34,2]};
 export function canavarKilic(k,e,olay){const a=acik(e);if(a===null||k.vurdu?.includes(e))return;let g=0;
  if(k.d==='dalis'){if(!k.indi||k.st>.09||Math.abs(a-k.x)>2.2)return;g=3}else{const v=ERIM[k.d];if(!v||k.st<v[1]||k.st>v[2])return;const m=(a-k.x)*k.yon,cv=k.d==='vur4'||k.d==='karsi2'?-1.7:-.7;if(m<cv||m>v[0]+.75||k.y>e.y+2.2)return;g=v[3]}
  (k.vurdu||=[]).push(e);if(k.kilis>0&&e.d==='sapli'&&!e.isikli){k.kilis=0;canavarIsik(e,k.x,olay);return}   // tam zamanında kalkanla dolan kılıç başı yere serer
