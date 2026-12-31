@@ -54,3 +54,7 @@ Object.assign(CAL,{ckukre(){for(const[f,g,q]of[[74,0,.30],[111,.04,.22],[52,.1,.
  ctepe(){o(294,440,.6,.09,'triangle')},ckutlu(){CAL.kutsa()},csonvur(){n(400,3200,.5,.35,1.2);for(const f of[392,587,784])o(f,f*1.5,.6,.06,'triangle')},colu(){n(160,34,1.4,1.2,.7,'lowpass');o(80,24,1.4,.8);for(let i=0;i<10;i++)n(4200-i*260,1200,.12,.2,4,'bandpass',i*.05);setTimeout(()=>CAL.ckukre(),350)},cbat(){n(120,34,2.4,1.1,.7,'lowpass');n(1600,240,2.6,.6,.6)},cdondu(){},
  gokgur(){n(900,50,2.6,.7,.5,'lowpass');n(80,36,3,.6,.7,'lowpass')},bgordu(){tel2(146.83*2);tel2(146.83*3,.35)},bsu(){n(60,120,3.6,.7,.7,'lowpass');n(500,1300,3.8,.35,.6,'bandpass',.3)},bbak(){for(const[f,g]of[[293.7,0],[440,.25],[587.3,.5],[880,.9]])o(f,f,2.6,.06,'sine',g)}});
 function tel2(f,g=0){o(f,f*1.001,1.8,.07,'triangle',g)}
+Object.assign(CAL,{parilti(){o(2637,2650,.16,.035,'sine')},isaret(){for(const[f,g]of[[1174,0],[1760,.06]])o(f,f,.5,.05,'triangle',g)},
+ patlama(){n(300,5200,.10,.30,1.1);n(1800,160,.55,.42,.8,'bandpass',.05);o(110,42,.6,.45,'sine',.04);for(const[f,g]of[[784,.04],[1174,.08],[1568,.12],[2349,.16]])o(f,f*.995,.9,.055,'triangle',g)},
+ buzkir(){for(const[f,g]of[[3100,0],[2500,.03],[3700,.05],[2900,.09]])o(f,f*.8,.22,.05,'triangle',g);n(5200,1800,.28,.34,1.4);o(150,50,.4,.36)},
+ tamzaman(){for(const[f,g]of[[1568,0],[2349,.02],[3136,.05]])o(f,f,1.5,.06,'sine',g);o(196,98,.35,.30,'triangle');n(6200,2400,.14,.26)},azisik(){o(330,220,.18,.07,'triangle')}});
