@@ -6,7 +6,7 @@ export const SUY=-1.15;
 const yuk=(x,z,t,g)=>g*(.52*Math.sin(x*.62+t*1.15+z*.21)+.34*Math.sin(x*1.31-t*1.55+z*.47)+.26*Math.sin(z*.93+t*.9-x*.18)+.14*Math.sin(x*2.7+t*2.3+z*1.3));
 export class Gol{
  constructor(S){this.S=S;const g=this.g=new THREE.Group(),b=this.ada=new THREE.Group();S.s.add(g,b);g.visible=b.visible=false;this.f=0;this.su=0;let h=null;const K=(...a)=>{const q=S.koy(...a);h.add(q);return q};
-  const tahta=gravur({renk:0xb39a78}),kaya=S.tas2;this.parca=[];h=g;
+  const tahta=gravur({renk:0xb39a78,ton:[1.20,.92,.66]}),kaya=S.tas2;this.parca=[];h=g;
   for(let i=0;i<14;i++){const x=GOL.p0+.9+i*1.8,q=K('iskele',x,0,0,[1,1,i%3===1?.97:1],i%2?Math.PI:0,tahta);q.userData={x,d:GOL.del.some(([a,c])=>x>a&&x<c),y:0,w:i%2?-1:1,r:q.rotation.y};this.parca.push(q)}
   // kıyı ve göldeki kayalar
   K('kaya3',193.6,-1.0,-2.2,[1.25,1.0,1.5],.8,kaya);K('kaya3',191.4,-.6,1.6,[1.1,.8,1.1],2.6,kaya);K('kaya2',195.6,-.9,-2.6,1.1,1,kaya);K('stel',195.2,-.05,-2.1,.72,.35,S.tas);K('kaya1',224.4,-1.3,-3.4,1.5,.4,kaya);K('kaya3',228.6,-2.2,-9,[1.2,1.5,1.2],1.9,kaya);
@@ -22,11 +22,11 @@ export class Gol{
   const X=60,Z=36,dz=i=>ic(7.5,-62,(i/Z)**1.7);this.X=X;this.Z=Z;const p=new Float32Array((X+1)*(Z+1)*3),ix=[];for(let j=0;j<=Z;j++)for(let i=0;i<=X;i++){p.set([(i/X-.5)*(46+j*1.7),0,dz(j)],(j*(X+1)+i)*3);if(i<X&&j<Z){const a=j*(X+1)+i;ix.push(a,a+1,a+X+1,a+1,a+X+2,a+X+1)}}
   const geo=this.geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(ix);geo.computeVertexNormals();
   this.uS={uS0:{value:SUY},uGen:{value:.1},uKop:{value:0}};
-  this.smal=gravur({renk:0xbfae8e,ekU:this.uS,ek:`{float kb=(vDP.y-uS0)/max(uGen,.01);float n=sin(vDP.x*3.1+sin(vDP.z*2.3+uZaman)*1.3)*sin(vDP.z*4.7-uZaman*1.1+vDP.x)*.5+.5;float kp=smoothstep(.62,.80,kb*.72+n*.36-.10+uKop*.34);float cu=smoothstep(.2,-.9,kb);diffuseColor.rgb*=mix(1.,.42,cu*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.5,1.44,1.3),kp*smoothstep(-34.,-4.,vDP.z)*smoothstep(.25,.6,abs(fract(vDP.z*2.4+.5*sin(vDP.x*1.7)+.2*sin(vDP.x*5.))-.5)*2.+kp*.25));}`});
+  this.smal=gravur({renk:0xbfae8e,ton:[.46,1.06,1.10],ekU:this.uS,ek:`{float kb=(vDP.y-uS0)/max(uGen,.01);float n=sin(vDP.x*3.1+sin(vDP.z*2.3+uZaman)*1.3)*sin(vDP.z*4.7-uZaman*1.1+vDP.x)*.5+.5;float kp=smoothstep(.62,.80,kb*.72+n*.36-.10+uKop*.34);float cu=smoothstep(.2,-.9,kb);diffuseColor.rgb*=mix(1.,.42,cu*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.5,1.44,1.3),kp*smoothstep(-34.,-4.,vDP.z)*smoothstep(.25,.6,abs(fract(vDP.z*2.4+.5*sin(vDP.x*1.7)+.2*sin(vDP.x*5.))-.5)*2.+kp*.25));}`});
   this.sm=new THREE.Mesh(geo,this.smal);this.sm.frustumCulled=false;this.sm.receiveShadow=true;S.s.add(this.sm);
-  const uz=this.uz=new THREE.Mesh(new THREE.PlaneGeometry(420,70),gravur({renk:0xcbbb9b}));uz.rotation.x=-Math.PI/2;uz.position.set(0,SUY-.05,-96.5);S.s.add(uz);this.sm.visible=uz.visible=false;
+  const uz=this.uz=new THREE.Mesh(new THREE.PlaneGeometry(420,70),gravur({renk:0xcbbb9b,ton:[.50,1.04,1.10]}));uz.rotation.x=-Math.PI/2;uz.position.set(0,SUY-.05,-96.5);S.s.add(uz);this.sm.visible=uz.visible=false;
   // saldırı dalgası
-  const dm=gravur({renk:0xd9caa9,iki:true,ek:'{float kp=smoothstep(1.02,1.45,vBag.y+.20*sin(vBag.z*7.+vBag.x*5.)+.10*sin(vBag.z*19.));float ci=smoothstep(.45,.90,abs(fract(vBag.z*4.4+.35*sin(vBag.y*3.)+vBag.x*.3)-.5)*2.);diffuseColor.rgb=mix(diffuseColor.rgb*(.62-.34*ci),vec3(1.30,1.25,1.12)*(1.-.74*ci),kp);}'});
+  const dm=gravur({renk:0xd9caa9,ton:[.62,1.06,1.10],iki:true,ek:'{float kp=smoothstep(1.02,1.45,vBag.y+.20*sin(vBag.z*7.+vBag.x*5.)+.10*sin(vBag.z*19.));float ci=smoothstep(.45,.90,abs(fract(vBag.z*4.4+.35*sin(vBag.y*3.)+vBag.x*.3)-.5)*2.);diffuseColor.rgb=mix(diffuseColor.rgb*(.62-.34*ci),vec3(1.30,1.25,1.12)*(1.-.74*ci),kp);}'});
   this.dal=[0,1,2].map(()=>{const q=new THREE.Group();M.c_dalga.scene.traverse(o=>{if(o.isMesh){const w=new THREE.Mesh(o.geometry,dm);w.castShadow=w.receiveShadow=true;w.frustumCulled=false;q.add(w)}});q.visible=false;S.s.add(q);return q});
   // sudaki gölge: tahtaların arasından görünen kıvrım
   this.iz={value:0};this.gm=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{a:this.iz,k:{value:0},t:U.uZaman},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

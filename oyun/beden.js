@@ -77,7 +77,7 @@ export class Beden{
  constructor(sahne,ad,z=0){
   this.sahne=sahne;this.dis=new THREE.Group();this.kok=new THREE.Group();this.dis.add(this.kok);sahne.add(this.dis);this.z=z;this.dis.position.z=z;
   this.m=clone(M[ad].scene);this.kok.add(this.m);this.K=kemikler(this.m);this.et={};
-  this.m.traverse(o=>{if(o.isMesh){const pn=o.material.name;this.et[ad==='aragon'?'govde':pn]=o;o.material=ad==='aragon'?gravur({map:o.material.map,karakter:true,koyu:1.25}):malzeme(pn,ad);if(o.material.map)o.material.map.anisotropy=8;o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});
+  this.m.traverse(o=>{if(o.isMesh){const pn=o.material.name;this.et[ad==='aragon'?'govde':pn]=o;o.material=ad==='aragon'?gravur({map:o.material.map,karakter:true,koyu:1.25,ton:[1.02,.98,.90],met:.62}):malzeme(pn,ad);if(o.material.map)o.material.map.anisotropy=8;o.castShadow=o.receiveShadow=true;o.frustumCulled=false}});
   const kl=klipler(this.K.Hips.position.length()/kalca);this.mx=new THREE.AnimationMixer(this.m);this.a={};this.w={};
   for(const n in kl){const a=this.a[n]=this.mx.clipAction(kl[n]);a.play();a.setEffectiveWeight(n==='dur'?1:0);this.w[n]=n==='dur'?1:0;if(!['dur','yuru','kos','savas','blok'].includes(n))a.timeScale=0}
   this.a.dur.time=Math.random()*4;this.aci=Math.PI/2-.3;this.adimS=0;this.ileri=v3(0,0,1);this.hv=0;this.eksen=v3();this.egil=0;this.g=0}
@@ -116,9 +116,9 @@ function kalkanKur(b,kal,on,dt,yuk=1.12,ile=.36){const K=b.K,I=b.ileri;b.kg=(b.k
  if(g>.02){h.copy(I).multiplyScalar(ile).add(b.dis.position);h.y+=yuk;h.z+=.05;ik(K.LeftArm,K.LeftForeArm,K.LeftHand,h,g,v3(0,-1,0))}
  return g}
 export class Aragon extends Beden{
- constructor(sahne){super(sahne,'aragon',.1);this.yuva=this.elTut('Right');this.kilic=sert('kilic',{renk:0xfff2da});this.kilic.scale.set(1.25,1.12,1.25);this.yuva.add(this.kilic);
-  this.kin=sert('kilic',{renk:0xfff2da});{const q=new THREE.Group();q.scale.setScalar(100);q.position.set(17,2,3);q.rotation.set(2.75,0,.25);q.add(this.kin);this.kin.position.y=-.12;this.K.Hips.add(q)}this.kin.visible=false;
-  this.kal=sert('kalkan',{renk:0xd9c9ab});sahne.add(this.kal);
+ constructor(sahne){super(sahne,'aragon',.1);this.yuva=this.elTut('Right');this.kilic=sert('kilic',{renk:0xfff2da,ton:[.94,1.0,1.08],met:.7});this.kilic.scale.set(1.25,1.12,1.25);this.yuva.add(this.kilic);
+  this.kin=sert('kilic',{renk:0xfff2da,ton:[.94,1.0,1.08],met:.7});{const q=new THREE.Group();q.scale.setScalar(100);q.position.set(17,2,3);q.rotation.set(2.75,0,.25);q.add(this.kin);this.kin.position.y=-.12;this.K.Hips.add(q)}this.kin.visible=false;
+  this.kal=sert('kalkan',{renk:0xd9c9ab,ton:[1.26,.94,.50],met:.7});sahne.add(this.kal);
   this.kok.rotation.y=0;this.dis.position.set(0,0,0);this.dis.updateMatrixWorld(true);
   const ters=this.K.Spine2.matrixWorld.clone().invert(),tut=[];for(let i=0;i<=14;i++){const u=i/14*2-1;tut.push(v3(u*.165,1.49-.05*u*u,-.165+.03*u*u).applyMatrix4(ters))}
   this.pel=new Kumas(sahne,{SX:14,SY:18,boy:1.22,ust:.34,genis:1.06,arka:.14,kemik:this.K.Spine2,noktalar:tut,kapsul:GOVDE,mal:gravur({renk:0xd8a8a0,bordo:1,iki:true,karakter:true,kumas:true})});
@@ -144,22 +144,28 @@ export class Aragon extends Beden{
   this.pel.adim(Math.min(dt,.033),t,this.ileri,ruz+this.hv*.13,yer,K,d==='hava'||d==='asir'||d==='tutun'||d==='dalis'&&!k.indi)}
  uc(o,b=.86){return this.kilic.localToWorld(o.set(0,b,0))}
 }
+/* saldırı türü → klip ve hazırlık, vuruş, toparlanma anları */
+const ASK={dilim:['dilim',.05,.34,.62,.98],ikili:['dilim',.05,.34,.62,.80],iki:['yatayd',.05,.22,.46,.80],yatay:['yatayd',.05,.22,.46,.80],inis:['inis',0,.30,.60,1.0],sapla:['sapla',.16,.42,.64,1.15],firil:['firil',.35,.70,1.36,1.75]};
 export class Asker extends Beden{
- constructor(sahne){super(sahne,'asker',.0);this.yuva=this.elTut('Right');this.kilic=sert('kilic',{renk:0xe9d9bb});this.kilic.scale.setScalar(.95);this.yuva.add(this.kilic);this.kal=sert('askalkan',{renk:0xcbb798});sahne.add(this.kal);this.ekler=[this.kal];
+ constructor(sahne){super(sahne,'asker',.0);this.yuva=this.elTut('Right');this.kilic=sert('kilic',{renk:0xe9d9bb,ton:[.92,1.0,1.10],met:.7});this.kilic.scale.setScalar(.95);this.yuva.add(this.kilic);this.kal=sert('askalkan',{renk:0xcbb798,ton:[.58,.98,.98],met:.35});sahne.add(this.kal);this.ekler=[this.kal];
   this.kizil=0;this.eri={value:0};for(const n in this.et){const m=this.et[n].material;m.userData.r=m.color.clone()}
   this.et.gomlek.visible=true}
- guncelle(e,dt,t){const bz=e.d==='don';this.buz=(this.buz||0)+((bz?1:0)-(this.buz||0))*Math.min(1,dt*12);if(bz)dt=0;let ek=null,et=0,hz=16;const s=e.st,d=e.d,T=e.T||{};
-  if(d==='hazir'){ek=e.agir?'inis':'dilim';et=e.agir?ic(.0,.30,sik(s/T.hazir)**.6):ic(.05,.34,sik(s/T.hazir)**.6)}
-  else if(d==='saldir'){ek=e.agir?'inis':'dilim';et=e.agir?ic(.30,.60,sik(s/T.vurus)):ic(.34,.62,sik(s/T.vurus));hz=40}
-  else if(d==='dinlen'){ek=e.agir?'inis':'dilim';et=e.agir?ic(.60,1.0,sik(s/T.dinlen)):ic(.62,.98,sik(s/T.dinlen))}
-  else if(d==='yara'){ek='yara';et=.06+s*1.2;hz=26}else if(d==='sersem'){ek='yara';et=.25+.09*Math.sin(t*5);hz=14}else if(d==='olu'){ek='ol';et=Math.min(.79,s*.8);hz=14}
-  this.durus(e,dt,t,{klip:ek,t:et,hizli:hz,savas:.5});this.kivir();
+ guncelle(e,dt,t){const bz=e.d==='don';this.buz=(this.buz||0)+((bz?1:0)-(this.buz||0))*Math.min(1,dt*12);if(bz)dt=0;let ek=null,et=0,hz=16,eg=0;this.don=0;this.zh=0;const s=e.st,d=e.d,T=e.T||{};
+  const kl=ASK[e.tur]&&!!e.agir===(e.tur==='inis'||e.tur==='firil')?ASK[e.tur]:e.agir?ASK.inis:ASK.dilim;
+  if(d==='hazir'){ek=kl[0];const u=sik(s/T.hazir);et=ic(kl[1],kl[2],u**.6);eg=-.10*Math.sin(Math.PI*u**.7)}
+  else if(d==='saldir'){ek=kl[0];et=ic(kl[2],kl[3],sik(s/T.vurus));hz=40;eg=.16}
+  else if(d==='dinlen'){ek=kl[0];const u=sik(s/T.dinlen);et=ic(kl[3],kl[4],u);eg=.14*(1-u)}
+  else if(d==='geri'){ek='zipla';et=.14+s*1.0;hz=30;eg=-.20}
+  else if(d==='meydan'){ek='inis';et=.20+.05*Math.sin(t*9);hz=9;eg=-.10}
+  else if(d==='yer'){const v=(e.vx||0)*e.yon;eg=.05+.05*Math.sin(t*2.5)+.07*sik(v/2,-1,1);this.don=.16*Math.sin(t*1.7)*e.yon;this.zh=.13*Math.sin(t*1.15)}
+  else if(d==='yara'){ek='yara';et=.06+s*1.2;hz=26;this.don=(Math.round(e.can)%2?.5:-.35)*(1-sik(s*3))}else if(d==='sersem'){ek='yara';et=.25+.09*Math.sin(t*5);hz=14}else if(d==='olu'){ek='ol';et=Math.min(.79,s*.8);hz=14}
+  this.durus(e,dt,t,{klip:ek,t:et,hizli:hz,savas:.72,egil:eg});this.kivir();
   this.dis.updateMatrixWorld(true);const kv=e.zirh>0||e.d==='olu',on=e.zirh>0&&['yer','bekle'].includes(d),g=kalkanKur(this,this.kal,on,dt,1.14,.34);
   this.kal.visible=e.zirh>0;const K=this.K;K.LeftHand.getWorldPosition(this.kal.position);this.kal.position.addScaledVector(this.ileri,.08);
   V[2].copy(this.ileri);V[2].z+=.8;V[2].normalize().negate();Q[2].setFromUnitVectors(V[3].set(0,0,1),V[2].negate());this.kal.quaternion.slerp(Q[2],Math.min(1,dt*16));
   this.et.zirh.visible=e.zirh>0;this.et.kemer.visible=true;
   const p=(d==='yara'?.35:0)*(1-sik(s*4))+.58*this.buz;const bk=d==='hazir'&&e.agir?.55+.45*Math.sin(t*26):0;this.kizil+=(bk-this.kizil)*Math.min(1,dt*18);if(bz)this.kizil=0;
-  for(const n in this.et){const u=this.et[n].material.userData.u;u.uParla.value=p;u.uBordo.value=n==='ten'||n==='goz'?0:this.kizil*.8}
+  for(const n in this.et){const u=this.et[n].material.userData.u;u.uParla.value=p;u.uPr.value.set(...(this.buz>.3?[.60,.88,1.0]:[1,.955,.86]));u.uBordo.value=n==='ten'||n==='goz'?0:this.kizil*.8}
   this.kilic.children[0].material.userData.u.uBordo.value=this.kizil}
  uc(o){return this.kilic.localToWorld(o.set(0,.8,0))}
 }
@@ -169,7 +175,7 @@ const SRT=`if(uSuret>.001){float fr=pow(1.-ndv,1.7);float tr=smoothstep(.55,1.,s
 export const YERM={value:0};
 export function suretYap(m){const eski=m.onBeforeCompile,a=m.customProgramCacheKey();m.transparent=true;m.userData.sr=1;m.onBeforeCompile=q=>{eski(q);q.uniforms.uSuret=SURET;q.uniforms.uYer=YERM;q.fragmentShader=q.fragmentShader.replace('uniform float uBordo','uniform float uSuret,uYer;uniform float uBordo').replace('vec3 uzak=mix(vec3(.80,.735,.62)',SRT+'\n vec3 uzak=mix(vec3(.80,.735,.62)')};m.customProgramCacheKey=()=>a+'suret';m.needsUpdate=true;return m}
 export class Meri extends Beden{
- constructor(sahne){super(sahne,'meri',-.55);this.tablet=sert('tablet',{renk:0xe2d2b2});sahne.add(this.tablet);
+ constructor(sahne){super(sahne,'meri',-.55);this.tablet=sert('tablet',{renk:0xe2d2b2,ton:[1.22,.92,.62]});sahne.add(this.tablet);
   this.kok.rotation.y=0;this.dis.position.set(0,0,0);this.dis.updateMatrixWorld(true);const K=this.K,ters=K.Head.matrixWorld.clone().invert(),tut=[];
   for(let i=0;i<=10;i++){const a=(i/10*2-1)*1.25;tut.push(v3(Math.sin(a)*.112,1.652-.012*Math.abs(Math.sin(a)),.045-Math.cos(a)*.125).applyMatrix4(ters))}
   this.ortu=new Kumas(sahne,{SX:10,SY:15,boy:1.22,ust:.26,genis:.74,arka:.26,kemik:K.Head,noktalar:tut,kapsul:[['Neck','Head',.135],['LeftArm','RightArm',.13],['Spine1','Neck',.205],['Hips','Spine1',.19]],mal:gravur({renk:0xfdf6e6,iki:true,karakter:true,kumas:true}),tur:2});

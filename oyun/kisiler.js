@@ -8,6 +8,6 @@ const YUZM=`{vec3 p=vBag;float x=abs(p.x);float k=smoothstep(.0045,.0015,abs(p.y
  diffuseColor.rgb*=1.-.75*k;diffuseColor.rgb*=1.-.45*l;diffuseColor.rgb*=1.-.8*g;}`;
 const GOZ=`{float x=abs(vBag.x);diffuseColor.rgb*=1.;}`;
 export function malzeme(ad,kim){
- const M={ten:{renk:kim==='meri'?0xf3e6d2:0xd6bfa2,ek:kim==='meri'?YUZM:''},elbise:{renk:0xc9b797,ek:PILE+SERIT(.10,.17)},kusak:{renk:0xd8c8ae,bordo:1,ek:SERIT(.988,1.072)},sal:{renk:0xb39d7d,ek:SERIT(1.30,1.34)},sac:{renk:0xb08a68,sac:1},metal:{renk:0xf6ead0},bilezik:{renk:0xf0e2c4},goz:{renk:kim==='meri'?0xb7a68c:0xcabba4,ek:GOZ},
-  gomlek:{renk:0x9a876d},zirh:{renk:0xd2c2a6,ek:PUL},tunik:{renk:0xc4b194},kemer:{renk:0x8a7660,ek:SERIT(1.03,1.125)},migfer:{renk:0xe6d7ba},sakal:{renk:0x7a6552},bag:{renk:0x7d6a57}}[ad]||{renk:0xbba98c};
+ const M={ten:{ton:kim==='meri'?[1.10,.95,.84]:[1.14,.92,.76],renk:kim==='meri'?0xf3e6d2:0xd6bfa2,ek:kim==='meri'?YUZM:''},elbise:{ton:[.40,.98,1.08],renk:0xc9b797,ek:PILE+SERIT(.10,.17)},kusak:{renk:0xd8c8ae,bordo:1,ek:SERIT(.988,1.072)},sal:{ton:[.52,.76,1.40],renk:0xb39d7d,ek:SERIT(1.30,1.34)},sac:{renk:0xb08a68,sac:1},metal:{ton:[1.28,.98,.42],met:.7,renk:0xf6ead0},bilezik:{ton:[1.28,.98,.42],met:.7,renk:0xf0e2c4},goz:{renk:kim==='meri'?0xb7a68c:0xcabba4,ek:GOZ},
+  gomlek:{ton:[.92,.90,1.12],renk:0x9a876d},zirh:{ton:[.80,.95,1.16],met:.45,renk:0xd2c2a6,ek:PUL},tunik:{ton:[.64,.70,1.42],renk:0xc4b194},kemer:{ton:[1.24,.88,.56],renk:0x8a7660,ek:SERIT(1.03,1.125)},migfer:{ton:[.74,.80,.86],met:.6,renk:0xe6d7ba},sakal:{ton:[.92,.78,.68],renk:0x7a6552},bag:{ton:[1.24,.88,.56],renk:0x7d6a57}}[ad]||{renk:0xbba98c};
  return gravur({karakter:true,koyu:kim==='meri'?1.5:1.05,...M});}

@@ -1,7 +1,7 @@
 // İki telefonu doğrudan bağlar. Oyunu bilmez: sağlam yol (sırayla, kayıpsız) ve hızlı yol (konumlar; kaybolan beklenmez).
 // Buluşma için PeerJS'in ücretsiz servisi kullanılır, oyun verisi oradan geçmez.
 const YEREL=['localhost','127.0.0.1'].includes(location.hostname);
-const ON='iki-yaka-3-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
+const ON='iki-yaka-4-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
 const AYAR={debug:0,config:{iceServers:YEREL?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 if(YEREL)Object.assign(AYAR,{host:'127.0.0.1',port:+(new URLSearchParams(location.search).get('ps')||9123),path:'/',secure:false});
 export const varMi=()=>typeof window.Peer==='function'&&typeof RTCPeerConnection==='function';
@@ -10,8 +10,8 @@ export const YOKLA=250,SESSIZ=1500,KOPTU=6000;
 export class Ag{
  /* olaylar: bagli(ilk), koptu(), mesaj(m), hizli(m), durum(yazi) */
  constructor(o){this.o=o;this.ev=false;this.kod='';this.bagli=false;this.ilk=true;this.kopma=0;this.gec=0;this.deneme=0;this.son=0;this.gecikme=[];this.fark=Infinity;this.kapali=false;
-  setInterval(()=>{if(!this.bagli||document.hidden)return;this.yolla({_:'p',z:simdi()},1);if(simdi()-this.son>KOPTU)this.kop()},YOKLA);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;this.son=simdi();this.tazele()})}
+  setInterval(()=>{if(!this.bagli||document.hidden)return;this.yolla({_:'p',z:simdi()},1);if(this.don){if(this.son>this.don)this.don=0;else if(simdi()-this.don>2200){this.don=0;return this.kop()}}if(simdi()-this.son>KOPTU)this.kop()},YOKLA);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;this.son=this.don=simdi();this.tazele()})}
  tazele(){const p=this.peer;if(p&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch{}}
  _kur(id){return new Promise((ol,olmaz)=>{const p=this.peer=id?new window.Peer(id,AYAR):new window.Peer(AYAR);const z=setTimeout(()=>olmaz(new Error('zaman')),15000);
    p.on('open',()=>{clearTimeout(z);ol()});

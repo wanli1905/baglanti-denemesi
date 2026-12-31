@@ -11,7 +11,7 @@ const AYAK=[['kolL','onkolL','bilekL','elpL',1,1],['kolR','onkolR','bilekR','elp
 const SIFIR={by:0,pit:0,bel:0,boy:0,kaf:0,cen:0,kuy:0,rol:0,fz:0,fy:0,hz:0,hy:0,ba:0,yan:0};
 export class Kurt{
  constructor(sahne,z=0){this.z=z;this.dis=new THREE.Group();this.kok=new THREE.Group();this.dis.add(this.kok);sahne.add(this.dis);this.m=clone(M.kurt.scene);this.kok.add(this.m);this.K={};this.mal={};
-  this.m.traverse(o=>{if(o.isBone)this.K[o.name]=o;if(o.isMesh){const n=o.material.name;o.material=this.mal[n]=gravur({karakter:true,koyu:1.1,...({govde:{renk:0xbda98a,ek:TUY},cene:{renk:0xc9b696,ek:'if(vBag.y>.775)diffuseColor.rgb*=.4;'},dil:{renk:0xc08080,bordo:1},goz:{renk:0xffe9c8,bordo:.6,parla:.5}}[n]||{renk:0xfff8e8})});o.castShadow=n==='govde';o.receiveShadow=true;o.frustumCulled=false}});
+  this.m.traverse(o=>{if(o.isBone)this.K[o.name]=o;if(o.isMesh){const n=o.material.name;o.material=this.mal[n]=gravur({karakter:true,koyu:1.1,...({govde:{ton:[.88,.96,1.12],renk:0xbda98a,ek:TUY},cene:{renk:0xc9b696,ek:'if(vBag.y>.775)diffuseColor.rgb*=.4;'},dil:{renk:0xc08080,bordo:1},goz:{renk:0xffe9c8,ton:[1.3,.8,.2],bordo:.1,parla:.35}}[n]||{renk:0xfff8e8})});o.castShadow=n==='govde';o.receiveShadow=true;o.frustumCulled=false}});
   this.dis.updateMatrixWorld(true);this.r={};for(const n in this.K){this.r[n]=this.K[n].getWorldPosition(v3());this.K[n].userData.y=this.K[n].position.clone()}
   this.sifirla()}
  sifirla(){this.p={...SIFIR,by:-.33,boy:.5,kaf:.2,fz:.24,hz:.12};this.f=0;this.aci=-Math.PI/2;this.hv=0;this.kizil=0}
@@ -50,5 +50,5 @@ export class Kurt{
    Q[2].copy(Q[0]);if(p.ba>.01){K.kok.getWorldQuaternion(Q[3]);Q[2].slerp(Q[3],p.ba)}const qb=this.qb||(this.qb=new THREE.Quaternion());qb.copy(Q[2]);
    A.applyQuaternion(qb).add(B);C.set(0,0,on?-1:1).applyQuaternion(qb);
    ik(K[u],K[o2],K[b],A,1,C.clone());this.dunyaDon(K[b],m0,qb);this.dunyaDon(K[ay],m0*.6,qb)});
-  const kz=d==='hazir'?.55+.45*Math.sin(t*28):0;this.kizil+=(kz-this.kizil)*Math.min(1,dt*18);this.mal.govde.userData.u.uBordo.value=this.kizil*.7;this.mal.govde.userData.u.uParla.value=(d==='yara'?.35*(1-sik(s*4)):0)+.55*this.buz;this.mal.goz.userData.u.uParla.value=d==='olu'?0:.5}
+  const kz=d==='hazir'?.55+.45*Math.sin(t*28):0;this.kizil+=(kz-this.kizil)*Math.min(1,dt*18);this.mal.govde.userData.u.uBordo.value=this.kizil*.7;this.mal.govde.userData.u.uPr.value.set(...(this.buz>.3?[.60,.88,1.0]:[1,.955,.86]));this.mal.govde.userData.u.uParla.value=(d==='yara'?.35*(1-sik(s*4)):0)+.55*this.buz;this.mal.goz.userData.u.uParla.value=d==='olu'?0:.5}
 }

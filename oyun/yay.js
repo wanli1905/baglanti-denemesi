@@ -1,13 +1,13 @@
 // Meri'nin savaşı, görünüm: elindeki yay, uçan ışık okları, ışık kubbesi. Kural yok.
 import * as THREE from 'three';
-import {sert,ik} from './beden.js';
+import {sert,ik} from './beden.js';import {U} from './gravur.js';
 const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sik=(v,a=0,b=1)=>v<a?a:v>b?b:v,ic=(a,b,t)=>a+(b-a)*t;
 const X=v3(),Y=v3(),Z=v3(),H=v3(),P=v3(),T1=v3(),T2=v3(),DR=v3(0,-1,0),MT=new THREE.Matrix4();
 /* oklar ve yay ipi: hepsi tek çizimde. tür 0 hızlı ok, 1 ışık oku, 2 ip */
 export class Oklar{constructor(s,n=72){this.n=n;this.i=0;const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.attributes.position=q.attributes.position;
   this.a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);for(const q of[this.a,this.b])q.setUsage(THREE.DynamicDrawUsage);g.setAttribute('a',this.a);g.setAttribute('b',this.b);
-  this.m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec4 a,b;varying vec2 v;varying float tp,o,L;void main(){v=position.xy+.5;tp=b.z;o=b.w;L=a.w;float c=cos(b.x),s=sin(b.x);vec2 p=vec2((position.x-.5)*a.w,position.y*b.y);gl_Position=projectionMatrix*viewMatrix*vec4(a.x+p.x*c-p.y*s,a.y+p.x*s+p.y*c,a.z,1.);}',
-   fragmentShader:`varying vec2 v;varying float tp,o,L;void main(){float y=abs(v.y-.5)*2.;vec3 mur=vec3(.10,.065,.05),isk=vec3(1.,.975,.88);
+  this.m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{rk:U.uRk},vertexShader:'attribute vec4 a,b;varying vec2 v;varying float tp,o,L;void main(){v=position.xy+.5;tp=b.z;o=b.w;L=a.w;float c=cos(b.x),s=sin(b.x);vec2 p=vec2((position.x-.5)*a.w,position.y*b.y);gl_Position=projectionMatrix*viewMatrix*vec4(a.x+p.x*c-p.y*s,a.y+p.x*s+p.y*c,a.z,1.);}',
+   fragmentShader:`uniform float rk;varying vec2 v;varying float tp,o,L;void main(){float y=abs(v.y-.5)*2.;vec3 mur=vec3(.10,.065,.05),isk=mix(vec3(1.,.975,.88),tp>.5?vec3(1.,.86,.46):vec3(.80,.97,1.),rk);
     if(tp>1.5){float k=smoothstep(1.,.55,y);gl_FragColor=vec4(mix(mur,isk,step(y,.55)),k*o);return;}
     float g=step(.5,tp),u=v.x,uc=1.-(1.-u)*L/.17;            // uc: ok ucunun içinde 0..1
     float bas=(1.-clamp(uc,0.,1.))*mix(.62,.92,g),in1=step(0.,uc);
@@ -33,6 +33,6 @@ export class Yay{constructor(s){this.g=sert('yay',{renk:0xf3e2bf});this.g.visibl
   oklar.cizgi(T1,P,.020,this.v);oklar.cizgi(T2,P,.020,this.v);if(ger>.02){H.copy(P).addScaledVector(X,.74);oklar.koy(H.x,H.y,P.z+.03,Math.atan2(X.y,X.x),.80,ger>=1?.15:.10,ger>=1?1:0,1)}
   return this.v}}
 /* ışık kubbesi: çizgileri ekrana değil küreye yapışık, içi boş */
-export class Kubbe{constructor(s){this.u={o:{value:0},z:{value:0},v:{value:0}};this.m=new THREE.Mesh(new THREE.SphereGeometry(1,48,24,0,Math.PI*2,0,Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:'varying vec3 n,p;void main(){p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec3 n,p;uniform float o,z,v;void main(){float k=1.-abs(n.z),a=atan(p.z,p.x);float c=step(.60,fract(p.y*15.+z*.35)),d=step(.80,fract(a*10.+p.y*2.))*step(.35,fract(p.y*5.-z*.2));float t=max(pow(k,2.4)*1.15,max(c*k*.85,d*.30))+v*.6;if(p.y>o*1.08)discard;float ke=smoothstep(.10,.0,abs(p.y-o))*step(o,.99);vec3 r=mix(vec3(1.,.965,.86),vec3(.14,.09,.07),step(.90,k));gl_FragColor=vec4(r,clamp(t+ke,0.,.92)*min(1.,o*3.));}'}));this.m.frustumCulled=false;this.m.renderOrder=6;this.m.visible=false;s.add(this.m)}
+export class Kubbe{constructor(s){this.u={o:{value:0},z:{value:0},v:{value:0},rk:U.uRk};this.m=new THREE.Mesh(new THREE.SphereGeometry(1,48,24,0,Math.PI*2,0,Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:this.u,vertexShader:'varying vec3 n,p;void main(){p=position;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec3 n,p;uniform float o,z,v,rk;void main(){float k=1.-abs(n.z),a=atan(p.z,p.x);float c=step(.60,fract(p.y*15.+z*.35)),d=step(.80,fract(a*10.+p.y*2.))*step(.35,fract(p.y*5.-z*.2));float t=max(pow(k,2.4)*1.15,max(c*k*.85,d*.30))+v*.6;if(p.y>o*1.08)discard;float ke=smoothstep(.10,.0,abs(p.y-o))*step(o,.99);vec3 r=mix(mix(vec3(1.,.965,.86),vec3(.62,.95,1.),rk*(1.-ke)),vec3(.14,.09,.07),step(.90,k));gl_FragColor=vec4(r,clamp(t+ke,0.,.92)*min(1.,o*3.));}'}));this.m.frustumCulled=false;this.m.renderOrder=6;this.m.visible=false;s.add(this.m)}
  guncelle(k,dt,R){this.m.visible=!!k;if(!k)return;this.m.position.set(k.x,k.y,-.25);this.m.scale.setScalar(R);this.u.z.value+=dt;this.u.o.value=k.t<.5?k.t*2:Math.min(1.1,(k.s-k.t)*3.4);this.u.v.value=k.v=Math.max(0,(k.v||0)-dt*4)}}

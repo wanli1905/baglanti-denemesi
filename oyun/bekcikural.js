@@ -10,7 +10,7 @@ export const acik=e=>e.d==='sapli'?e.hx:e.d==='diz'?e.x+e.yon*1.15:null;
 function vurul(k,e,n,it,olay,blok){if(k.koru>0||['dus','kalk'].includes(k.d)){if(k.d==='kacin'&&!e.siyir){e.siyir=1;olay('siyrildi',k)}return false}
  if(tamMi(k)){tamOdul(k,olay);return true}
  if(blok&&k.d==='kalkan'){if(k.st<.26){k.karsi=1.2;olay('karsila',k)}else olay('kalkan',k);k.itme=it*.8;k.sars=k.st+.28;return true}
- k.can-=n;k.itme=it;k.koru=.9;if(k.can<=0){k.can=0;gec(k,'dus');olay('dustu',k)}else{gec(k,'yara');olay('yara',k)}return true}
+ k.can-=Math.max(1,n-(k.direnc||0));k.itme=it;k.koru=.9+.35*(k.direnc||0);e.mola=.5;if(k.can<=0){k.can=0;gec(k,'dus');olay('dustu',k)}else{gec(k,'yara');olay('yara',k)}return true}
 export function bekciAdim(e,h,dt,olay,k=h){
  e.st+=dt;const f=e.faz,m=h.x-e.x,u=Math.abs(m),Y=ODA.y;let hx=0;
  // yerdeki dalgalar
@@ -25,7 +25,7 @@ export function bekciAdim(e,h,dt,olay,k=h){
  else if(e.d==='vur'){if(e.st>.15){gec(e,'sapli');e.isikli=false;e.kol=KOLCAN;olay('bvur',e);if(Math.abs(k.x-e.hx)<1.0&&k.y<Y+1.3)vurul(k,e,k.d==='kalkan'?1:2,(k.x>e.hx?1:-1)*5,olay,false);
    for(const y of[1,-1])e.dalga.push({x:e.hx+y*.9,yon:y,t:0});if(f>0)e.ikinci=.38}}
  else if(e.d==='sapli'){if(e.ikinci>0){e.ikinci-=dt;if(e.ikinci<=0&&f>1){for(const y of[1,-1])e.dalga.push({x:e.hx+y*.9,yon:y,t:0});olay('bdalga',e)}}if(e.st>(e.isikli?e.isikT+3.0:SURE.sapli[f])){gec(e,'cek');e.isikli=false}}
- else if(e.d==='cek'){if(e.st>.6){gec(e,'yer');e.bek=SURE.bek[f]}}
+ else if(e.d==='cek'){if(e.st>.6){gec(e,'yer');e.bek=SURE.bek[f]+(e.mola||0);e.mola=0}}
  else if(e.d==='shazir'){if(gectiMi(e,dt,SURE.hazir[f]*.95-.1))olay('parilti',e);if(e.st>SURE.hazir[f]*.95){gec(e,'supur');olay('bsupur',e)}}
  else if(e.d==='supur'){const q=e.st/.55;e.hx=e.x+e.yon*(-.6+6.0*q);if(Math.abs(e.hx-k.x)<.8&&k.y<Y+.75)vurul(k,e,1,e.yon*5.5,olay,true);if(q>=1){gec(e,'cek')}}
  else if(e.d==='khazir2'){if(e.st>.85){gec(e,'tepin');olay('btepin',e);const n=3+f,bas=h.x+(h.vx||0)*.25;for(let i=0;i<n;i++)e.kaya.push({x:sik(i===0?bas:bas+(i%2?1:-1)*(1.5*Math.ceil(i/2)+Math.random()*.6),ODA.x0+1,ODA.x1-1),t:0,b:.85+i*.24,y:7.5,tip:i%3})}}
