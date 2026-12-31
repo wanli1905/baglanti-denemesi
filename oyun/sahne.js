@@ -1,7 +1,7 @@
 // Van Kalesi avlusu: yontulmuş parçaların yerleşimi, gökyüzü, ateş, toz ve ışık huzmeleri
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {gravur,U} from './gravur.js';import {LEVHA,KAPI,KY,zemin} from './kural.js';
+import {gravur,U} from './gravur.js';import {LEVHA,KAPI,KY,zemin,YERLER} from './kural.js';
 export const M={};
 const v3=(...a)=>new THREE.Vector3(...a);
 let s0=11;const R=()=>(s0=(s0*16807)%2147483647)/2147483647;
@@ -71,13 +71,21 @@ export class Sahne{
   for(const x of[145.4,150.2,156.9]){K('mangal',x,0,-3.0,.95,x,this.tunc);this.ates(x,1.36,-3.0)}
   // Meri'nin ışık yolu: yalnız onun ayağının altında belirir
   this.iz2=Array.from({length:5},(_,i)=>{const x=65.8+i*1.5,u={uAc:{value:0}};const m=gravur({renk:0xf6ecd4,ekU:u,ek:`float hs=fract(sin(dot(floor(vDP*13.),vec3(12.98,78.23,37.7)))*43758.5);if(hs>uAc*1.05)discard;`,son:'son=mix(son,vec3(1.,.97,.88),.35+(1.-uAc)*.6);'});const g=this.koy('levha',x,KY,-.55,[.82,.5,.62],i,m,false);g.userData={u,x};g.visible=false;return g});
-  this.huzme();this.tozlar();return this}
+  this.huzme();this.tozlar();this.cakil();return this}
+/* zemini doldur: döşemeye saçılmış irili ufaklı taş kırıkları */
+ cakil(){const geo=new THREE.IcosahedronGeometry(1,1),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.26*Math.sin(x*3.1+y*5.3+z*7.7)+.14*Math.sin(x*9.+z*4.-y*6.);p.setXYZ(i,x*k,y*k*.58,z*k)}
+  const yer=[];for(const[a,b,h]of YERLER){if(a>190&&a<228||b-a<2)continue;const n=Math.round((b-a)*2.3);for(let i=0;i<n;i++){const x=a+.3+R()*(b-a-.6),on=R()<.34,z=on?.8+R()*.8:-.95-R()**1.5*5.4,o=R()<.1?.16+R()*.1:.035+R()*.085;yer.push([x,h,z,o])}}
+  const q=new THREE.Object3D();this.ck=[[this.tas2,yer.filter(y=>y[0]<130||y[0]>170)],[this.kaya,yer.filter(y=>y[0]>=130&&y[0]<=170)]].map(([mal,L])=>{const m=new THREE.InstancedMesh(geo,mal,L.length);L.forEach(([x,h,z,o],i)=>{q.position.set(x,h+o*.22,z);q.rotation.set(R()*.5-.25,R()*6.3,R()*.5-.25);q.scale.set(o*(.8+R()*.6),o,o*(.8+R()*.6));q.updateMatrix();m.setMatrixAt(i,q.matrix)});
+   m.castShadow=m.receiveShadow=true;m.frustumCulled=false;this.s.add(m);return m})}
+ /* grafik düzeyi: 1 yüksek, 0 düşük */
+ kalite(v){for(const m of this.ck)m.visible=!!v;this.gun.shadow.mapSize.setScalar(v?1536:1024);if(this.gun.shadow.map){this.gun.shadow.map.dispose();this.gun.shadow.map=null}}
  ates(x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.5),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:U.uZaman,f:{value:x}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 v;uniform float t,f;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(h(i),h(i+vec2(1,0)),q.x),mix(h(i+vec2(0,1)),h(i+1.),q.x),q.y);}
   void main(){vec2 p=vec2((v.x-.5)*2.,v.y);float w=n(vec2(p.x*2.2+f,p.y*2.6-t*2.6))*.6+n(vec2(p.x*5.+f,p.y*5.-t*4.6))*.4;p.x+=(w-.5)*.75*p.y;float g=.52*pow(1.-p.y,.75)*smoothstep(-.06,.16,p.y)*1.25;float d=abs(p.x)/max(g,.001)+(w-.45)*.7;
   float a=smoothstep(1.02,.92,d)*step(p.y,.97);if(a<.02)discard;float c=smoothstep(.9,.84,d);float ic=smoothstep(.62,.54,d);float L=abs(fract((v.y*1.6-abs(p.x)*1.1-t*.55)*13.)-.5)*2.;
   vec3 k=mix(vec3(.10,.03,.03),vec3(.62,.09,.12),c);k=mix(k,vec3(1.,.94,.80),ic);k=mix(k,k*.45,smoothstep(.72,.95,L)*c*.65*(1.-ic*.6));gl_FragColor=vec4(k,a);}`}));
-  m.position.set(x,y+.62,z);m.renderOrder=2;this.s.add(m);this.alev.push({m,p:v3(x,y+.55,z)})}
+  m.position.set(x,y+.62,z);m.renderOrder=2;this.s.add(m);
+  this.alev.push({m,p:v3(x,y+.55,z)})}
  huzme(){const g=new THREE.PlaneGeometry(1,1);this.hm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:U.uZaman},vertexShader:'varying vec2 v;varying float f;void main(){v=uv;f=modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;varying float f;uniform float t;void main(){float k=abs(v.x-.5)*2.;float a=(1.-k*k)*smoothstep(0.,.25,v.y)*smoothstep(1.,.7,v.y);float s=.6+.4*sin(v.x*26.+f*3.+t*.25)*sin(v.x*61.-t*.18);gl_FragColor=vec4(1.,.965,.88,a*s*.30);}'});
   for(const[x,y,z,w,h]of[[1.5,4.4,-5.4,2.2,11],[8.3,4.5,-3.2,1.8,10.5],[10.6,4.5,-5.8,1.3,11],[24,5,-5,2.2,11],[32,3.4,-4,3.2,14],[KAPI-1.4,KY+4,-2.4,2.4,11],[57,KY+4,-3.4,2.2,11],[69.5,KY+2,-.9,2.4,13],[149.6,4.6,-2.2,2.6,11],[155,4.8,-3.4,1.8,11]]){const m=new THREE.Mesh(g,this.hm);m.scale.set(w,h,1);m.position.set(x,y,z);m.rotation.z=-.62;m.renderOrder=3;this.s.add(m)}}
