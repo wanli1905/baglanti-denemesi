@@ -165,14 +165,14 @@ export class Meri extends Beden{
   this.kok.rotation.y=0;this.dis.position.set(0,0,0);this.dis.updateMatrixWorld(true);const K=this.K,ters=K.Head.matrixWorld.clone().invert(),tut=[];
   for(let i=0;i<=10;i++){const a=(i/10*2-1)*1.25;tut.push(v3(Math.sin(a)*.112,1.652-.012*Math.abs(Math.sin(a)),.045-Math.cos(a)*.125).applyMatrix4(ters))}
   this.ortu=new Kumas(sahne,{SX:10,SY:15,boy:1.22,ust:.26,genis:.74,arka:.26,kemik:K.Head,noktalar:tut,kapsul:[['Neck','Head',.135],['LeftArm','RightArm',.13],['Spine1','Neck',.205],['Hips','Spine1',.19]],mal:gravur({renk:0xfdf6e6,iki:true,karakter:true,kumas:true}),tur:2});
-  this.kal=0;this.isik=0;this.ekler=[this.tablet,this.ortu.ag]}
- guncelle(k,dt,t,yer,yanik){const y=k.d==='isik';this.kal+=((y?1:0)-this.kal)*Math.min(1,dt*9);
-  let ek=null,et=0;const ke=kenarPoz(this,k,k.st);this.topla=k.d==='tutun'?.16:0;if(ke)[ek,et]=ke;if(k.d==='dus'){ek='ol';et=.6}
-  this.durus(k,dt,t,{klip:ek,t:et});const tu=!!ke;const K=this.K,I=this.ileri,D=this.dis.position,h=V[11];
+  this.kal=0;this.isik=0;this.yy=0;this.ekler=[this.tablet,this.ortu.ag]}
+ guncelle(k,dt,t,yer,yanik,yay){const y=k.d==='isik',d=k.d,duser=['dus','kalk','yara','kacin'].includes(d),nisan=!!yay&&(k.ger>0||k.atT<.9)&&(d==='yer'||d==='hava');this.kal+=((y?1:0)-this.kal)*Math.min(1,dt*9);
+  let ek=null,et=0;const ke=kenarPoz(this,k,k.st);this.topla=k.d==='tutun'?.16:0;let hz=20,eg=0;if(ke)[ek,et]=ke;else if(d==='dus'){ek='ol';et=Math.min(.8,k.st)}else if(d==='kalk'){ek='kalk';et=k.st*2.1;hz=9}else if(d==='yara'){ek='yara';et=.08+k.st*1.1;hz=26}else if(d==='kacin'){ek='kacin';et=k.st*.95;hz=30;eg=.25}if(nisan)this.duz=1;
+  this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,egil:eg});const tu=!!ke||duser;const K=this.K,I=this.ileri,D=this.dis.position,h=V[11];
   this.isik+=((yanik?1:0)-this.isik)*Math.min(1,dt*6);
   const yk=ic(yanik?1.17:1.02,1.62,this.kal),il=ic(.24,.30,this.kal);
-  if(tu)kenarEl(this,k);else for(const[b,z]of[['Right',.085],['Left',-.085]]){h.copy(I).multiplyScalar(il).add(D);h.y+=yk-.08;h.addScaledVector(this.eksen,b==='Right'?-.085:.085);ik(K[b+'Arm'],K[b+'ForeArm'],K[b+'Hand'],h,k.d==='yer'||y?1:.75,v3(0,-1,0))}
-  this.tablet.visible=!tu;K.RightHand.getWorldPosition(this.tablet.position);K.LeftHand.getWorldPosition(h);this.tablet.position.add(h).multiplyScalar(.5).addScaledVector(I,.05);this.tablet.position.y+=.09;
+  if(ke)kenarEl(this,k);const yv=yay?yay(this,k,dt):0;this.yy=yv;if(!tu&&yv<.5)for(const[b,z]of[['Right',.085],['Left',-.085]]){h.copy(I).multiplyScalar(il).add(D);h.y+=yk-.08;h.addScaledVector(this.eksen,b==='Right'?-.085:.085);ik(K[b+'Arm'],K[b+'ForeArm'],K[b+'Hand'],h,k.d==='yer'||y?1:.75,v3(0,-1,0))}
+  this.tablet.visible=!tu&&yv<.5;K.RightHand.getWorldPosition(this.tablet.position);K.LeftHand.getWorldPosition(h);this.tablet.position.add(h).multiplyScalar(.5).addScaledVector(I,.05);this.tablet.position.y+=.09;
   this.tablet.quaternion.copy(this.kok.quaternion);this.tablet.rotateX(ic(-.45,.12,this.kal));this.tablet.children[0].material.userData.u.uParla.value=this.isik*.85;
-  this.dis.updateMatrixWorld(true);this.ortu.adim(Math.min(dt,.033),t,I,1.0+this.hv*.14,yer,K,k.d==='hava')}
+  this.dis.updateMatrixWorld(true);this.ortu.adim(Math.min(dt,.033),t,I,1.0+this.hv*.14,yer,K,k.d==='hava'||d==='dus'||d==='kalk')}
 }

@@ -130,7 +130,7 @@ export function kilic(k,e,olay){
  const v=VS[k.d];if(!v||k.vurdu?.includes(e)||k.st<v[1]||k.st>v[2]||e.d==='olu')return;
  const m=(e.x-k.x)*k.yon,cevre=k.d==='vur4'||k.d==='karsi2';if(m<(cevre?-1.8:-.35)||m>(cevre?2.2:k.d==='vur3'?2.05:k.d==='atil'?1.6:1.9)||Math.abs(e.y-k.y)>1.5)return;(k.vurdu||=[]).push(e);
  yarala(k,e,v[3],m<0?-k.yon:k.yon,!!GUCLU[k.d],olay)}
-function yarala(k,e,yara,yon,guclu,olay){
+function yarala(k,e,yara,yon,guclu,olay){e.oy=0;const kut=k.kut>0;if(kut){yara*=1.7;if(e.zirh>0){zirhAc(e,k.x,olay);return}}
  if(e.zirh>0){olay('cinla',e);if(e.d==='don'){k.itme=-k.yon*1.6}else if(guclu||k.d==='karsi'){gec(e,'sersem');e.sure=.6;e.itme=yon*3}else{k.itme=-k.yon*2.6;e.itme=yon*.8;e.bek=Math.min(e.bek,.35)}return}
  const g=yara*(e.d==='sersem'||e.d==='don'?1.5:1);e.can-=g;e.itme=yon*(k.d==='vur4'||k.d==='karsi2'?6.5:k.d==='karsi'?1.2:k.d==='vur3'||guclu?3.6:1.8);
  if(e.can<=0){e.can=0;gec(e,'olu');olay('oldu',e);return}
@@ -157,3 +157,20 @@ export function dondur(E,x,y,olay){const e=donHedef(E,x,y);if(!e)return false;ge
 function coz(e,olay){if(e.st>e.sure){gec(e,'sersem');e.sure=.45;olay('cozuldu',e)}}
 export function zirhAc(e,x,olay){if(e.d==='olu'||e.d==='bekle'||Math.abs(e.x-x)>8)return false;if(e.zirh>0){e.zirh=0;if(e.d!=='don'){gec(e,'sersem');e.sure=2.1}olay('zirhac',e);return true}
  if(e.d!=='saldir'&&e.d!=='don'){gec(e,'sersem');e.sure=e.ad==='kurt'?1.7:.9;return true}return false}
+/* ---- Meri'nin savaşı ---- */
+export const OK={ger:.60,sogu:.30,hiz:24,erim:11.5},BUYU={yag:2.4,kub:5.5,kut:9},KUBR=2.7;
+/* ışık oku zırhı açar, hızlı ok yalnız yaralar; hızlı ok düşmanı duraksatmaz ki kılıç da işe yarasın */
+export function okVur(e,g,yon,olay,yara=g?3:1){if(e.d==='olu')return;e.oy=yon;e.kin=Math.min(.4,(e.kin||0)+(g?.2:.08));
+ if(e.d==='bekle'||e.d==='ulu'){const b=e.d==='bekle';gec(e,'yer');e.bek=.6;if(b)olay(e.ad==='kurt'?'kgordu':'gordu',e)}
+ if(e.zirh>0){if(g)zirhAc(e,e.x,olay);else olay('oksek',e);return}
+ e.can-=yara*(e.d==='sersem'||e.d==='don'?1.5:1);if(e.can<=0){e.can=0;gec(e,'olu');olay('oldu',e);return}
+ if(e.d!=='don'){if(e.ad==='kurt'&&e.d==='saldir'){gec(e,'sersem');e.sure=.9;e.itme=yon*3.5;olay('havada',e)}else if(g){if(!(e.d==='hazir'&&e.agir)&&e.d!=='saldir')gec(e,'yara');e.itme=yon*2.6}else e.itme=yon*.5}
+ olay('okisabet',e)}
+/* ok yağmuru: alanın içindekilere küçük küçük iner, ilk damla zırhı söker */
+export function yagmurVur(E,x,olay){for(const e of E)if(e.d!=='olu'&&e.d!=='bekle'&&Math.abs(e.x-x)<3.3){if(e.zirh>0)zirhAc(e,e.x,olay);else okVur(e,false,e.x<x?-1:1,olay,1.15)}}
+/* kubbe: düşmanı dışarı iter */
+export function kubbeIt(E,k,dt){for(const e of E){if(e.d==='olu'||e.d==='bekle'||e.ad==='bekci')continue;const u=e.x-k.x,s=KUBR+.25-Math.abs(u);if(s>0&&Math.abs(e.y-k.y)<2){e.x+=(u<0?-1:1)*Math.min(s,dt*7);if(e.d==='saldir'){gec(e,'sersem');e.sure=.5}}}}
+/* düşman kime dönsün: her yeni hamlede yeniden seçer */
+export function hedefSec(e,a,m,E){const dus=k=>['dus','kalk'].includes(k.d);if(e.d==='yer'&&e.onc!=='yer'||e.hd===undefined){const da=Math.abs(a.x-e.x),dm=Math.abs(m.x-e.x);let p=.34+(e.kin||0)+(dm<da-1?.2:0);
+  if(E.some(q=>q!==e&&q.hd==='m'&&!['olu','bekle'].includes(q.d)))p*=.35;if(dm>9||Math.abs(m.y-e.y)>2.4)p=0;else if(da>9)p=1;e.hd=Math.random()<p?'m':'a';e.kin=(e.kin||0)*.4}
+ e.onc=e.d;if(e.hd==='m'&&dus(m)&&!dus(a))e.hd='a';else if(e.hd==='a'&&dus(a)&&!dus(m)&&Math.abs(m.x-e.x)<9)e.hd='m';return e.hd==='m'?m:a}
