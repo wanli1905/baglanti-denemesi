@@ -24,6 +24,7 @@ export class Bekci{
   const n=dt>.024?2:1;for(let i=0;i<n;i++)this.adimla(e,dt/n,t-dt+dt*(i+1)/n,a);this.kayalar(e,t)}
  adimla(e,dt,t,a){const K=this.K,p=this.p,d=e.d,s=e.st;
   const yk=e.yon<0?'L':'R',uz=yk==='L'?'R':'L',Y=ODA.y,yo=e.yon,sg0=yk==='L'?-1:1;let H=2.42,eg=.10,ka=.05,bur=0,yat=0,w=5,z=.85,hzY=0,wE=7,zE=.75;const T={L:v3(),R:v3()};
+  {const n=Math.floor(p.ad*2.3);if(n!==this.adN){if(this.adN!==undefined&&Math.abs(e.vx)>.2&&this.ayakBas)this.ayakBas(e.x);this.adN=n}}
   const ad=p.ad*1.15,yu=sik(Math.abs(e.vx)/.4),fz=ad*6.2832,ax=a?a.x:e.x+yo*3,um=Math.abs(ax-e.x);
   // duran eller: soluk alır, yürürken bacağın tersine sallanır
   for(const k of['L','R']){const sl=(k==='L'?1:-1)*Math.sin(fz)*.42*yu;T[k].set(e.x+yo*((k===yk?.95:.75)+sl),Y+1.42+.06*Math.sin(t*1.1+(k==='L'?0:2.3))+.10*yu*Math.abs(sl),this.z+(k===yk?1.25:-1.0))}
