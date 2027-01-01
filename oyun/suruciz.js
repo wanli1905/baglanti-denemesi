@@ -85,7 +85,7 @@ class Taneler{constructor(s,n=90){this.n=n;this.p=[];const g=new THREE.Instanced
 /* ---- kaya dişleri: savaş alanının iki ucu ---- */
 class Disler{constructor(s){this.g=new THREE.Group();this.g.visible=false;s.add(this.g);const m=gravur({renk:0xbfae8d,ton:[.90,.98,1.06]}),gg=['kaya2','kaya1','kaya2','kaya1'].map(a=>{let g;M[a].scene.traverse(o=>{if(o.isMesh)g=o.geometry});return g});this.l=[];
   for(const y of[-1,1])[[-1.25,.62,1.55,0],[-.35,.50,1.30,1],[.55,.42,.95,2],[1.2,.40,.62,3]].forEach(([z,w,h,i])=>{const o=new THREE.Mesh(gg[i],m);o.castShadow=o.receiveShadow=true;o.scale.set(w,h,w);o.rotation.y=i*1.9+y;o.userData={y,z,i,h};this.g.add(o);this.l.push(o)});this.u=0;this.no=-1}
- guncelle(no,dt){const ac=no>=0;if(ac&&this.no!==no){this.no=no;this.u=0}this.u=sik(this.u+(ac?dt*1.5:-dt*1.2));this.g.visible=this.u>.001&&this.no>=0;if(!ac&&this.u<=0)this.no=-1;if(!this.g.visible)return;const al=DALGA[this.no].al;for(const o of this.l){const q=o.userData,x=al[q.y>0?1:0]+q.y*(.18+.12*(q.i%2)),u=sik(this.u*1.5-q.i*.13),h=zemin(x-q.y*.5,99);o.position.set(x,(h>-50?h:0)-3.4*q.h*.62*(1-u*(2-u))+q.h*.45,q.z);o.rotation.z=q.y*-.10*(q.i%2?1:-.4)}}}
+ guncelle(no,dt){const ac=no>=0;if(ac&&this.no!==no){this.no=no;this.u=0}this.u=sik(this.u+(ac?dt*1.5:-dt*1.2));this.g.visible=this.u>.001&&this.no>=0;if(!ac&&this.u<=0)this.no=-1;if(!this.g.visible)return;const al=((this.T||DALGA)[this.no]||DALGA[0]).al;for(const o of this.l){const q=o.userData,x=al[q.y>0?1:0]+q.y*(.18+.12*(q.i%2)),u=sik(this.u*1.5-q.i*.13),h=zemin(x-q.y*.5,99);o.position.set(x,(h>-50?h:0)-3.4*q.h*.62*(1-u*(2-u))+q.h*.45,q.z);o.rotation.z=q.y*-.10*(q.i%2?1:-.4)}}}
 export class SuruCiz{
  constructor(S){const s=S.s;this.er=Array.from({length:ERS},(_,i)=>new TasEr(s,i));this.ok=Array.from({length:OKS},(_,i)=>new Okcu(s,i));this.bas=new SuruBasi(s);const g=Object.values(this.er[0].et)[0];this.parca=g?kir(g):[];this.pm=tasMal();this.yig=new Yigin(s,this.pm);this.tn=new Taneler(s);this.dis=new Disler(s);this.no=-1}
  sil(){this.tn.sil();this.yig.sil();this.no=-1;this.dis.no=-1;this.dis.u=0;this.dis.g.visible=false;for(const b of[...this.er,...this.ok,this.bas])b.dis.visible=false;for(const b of this.ok)b.gizle()}
@@ -97,5 +97,5 @@ export class SuruCiz{
    if(e.uc&&e.ad==='er')g=false;b.od=e.d;if(b.dis.visible!==g){b.dis.visible=g;if(!g&&b.gizle)b.gizle()}
    if(g){if(e.ad==='okcu'&&e.d==='olu'){const f=b.ortakPoz;b.ortakPoz=()=>['aol',Math.min(2.23,.1+e.st*1.9),22];b.guncelle(e,dt,t,oklar);b.ortakPoz=f}else b.guncelle(e,dt,t,oklar);if(e.d==='olu'&&e.ad!=='er')b.dis.position.y-=Math.max(0,e.st-(e.ad==='bas'?2.6:1.9))*1.1}}
   for(const o of S.ok)if(!o.bit&&!o.durdu)oklar.koy(o.x,o.y,-.12,Math.atan2(o.vy,o.vx),o.dost?1.9:1.45,o.dost?.22:.17,o.dost?1:3,Math.min(1,o.t*30+.3));
-  this.yig.guncelle(dt);this.tn.guncelle(dt,t,kisi,al);this.dis.guncelle(S.no,dt)}
+  this.yig.guncelle(dt);this.tn.guncelle(dt,t,kisi,al);this.dis.T=S.D;this.dis.guncelle(S.no,dt)}
 }
