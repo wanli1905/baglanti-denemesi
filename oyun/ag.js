@@ -1,7 +1,7 @@
 // İki telefonu doğrudan bağlar. Oyunu bilmez: sağlam yol (sırayla, kayıpsız) ve hızlı yol (konumlar; kaybolan beklenmez).
 // Buluşma için PeerJS'in ücretsiz servisi kullanılır, oyun verisi oradan geçmez.
 const YEREL=['localhost','127.0.0.1'].includes(location.hostname);
-const ON='iki-yaka-13-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
+const ON='iki-yaka-14-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
 const AYAR={debug:0,config:{iceServers:YEREL?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 if(YEREL)Object.assign(AYAR,{host:'127.0.0.1',port:+(new URLSearchParams(location.search).get('ps')||9123),path:'/',secure:false});
 export const varMi=()=>typeof window.Peer==='function'&&typeof RTCPeerConnection==='function';
@@ -31,7 +31,7 @@ export class Ag{
  kop(){if(!this.bagli)return;this.bagli=false;this.kopma++;const h=this.hat;this.hat=this.hz=null;try{h.close()}catch{}this.o.koptu();if(!this.ev)setTimeout(()=>this._ara(),700)}
  get sessiz(){return !this.bagli||simdi()-this.son>SESSIZ}
  yolla(m,hizli){const T=window.AGTEST;if(T&&hizli&&Math.random()<T.kayip)return;const y=()=>{try{if(hizli){const q=this.hz;if(q&&q.readyState==='open'&&q.bufferedAmount<16000)q.send(JSON.stringify(m))}else if(this.hat&&this.hat.open)this.hat.send(m)}catch{}};
-  if(T){if(T.sus)return;let g=T.gecik+Math.random()*T.dalga;if(!hizli){const t=Math.max(simdi()+g,this._sira||0);this._sira=t+.01;g=t-simdi()}setTimeout(y,g)}else y()}
+  if(T){if(T.sus)return;let g=T.gecik+Math.random()*T.dalga;if(!hizli){const t=Math.max(simdi()+g,this._sira||0);this._sira=t+.01;g=t-simdi();(this._sr=this._sr||[]).push(y);setTimeout(()=>this._sr.shift()(),g);return}setTimeout(y,g)}else y()}
  _duy(m,hizli){if(!m||typeof m!=='object'||window.AGTEST?.sus)return;const t=simdi();this.son=t;
   if(m._==='p')return this.yolla({_:'q',z:m.z},1);
   if(m._==='q'){const g=t-m.z;if(g>=0){this.gecikme.push(g);if(this.gecikme.length>40)this.gecikme.shift()}return}

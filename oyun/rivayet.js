@@ -80,9 +80,12 @@ const EFEKT = {
 };
 const S = {}; for (const b of RIVAYET) for (const q of b.p) S[q.r] = { ...q, ...EFEKT[q.r], ...(CANLI.includes(q.r) ? { canli: true } : {}), muzik: b.muzik };
 const sec = (...a) => a.map(k => S[k]);
-/* Menüdeki Rivayet düğmesi: bütün rivayet, 47 satır */
-export const KISA = Object.values(S);
+/* Menüdeki Rivayet düğmesi: birinci bölümün sonuna kadar (XII Ada), 42 satır. XIII (kavuşma) oyunun gerçek finaline saklanır: o bölüm yapılınca eklenir */
+export const FINAL = RIVAYET.filter(b => b.no === 'XIII').flatMap(b => b.p.map(q => S[q.r]));
+export const KISA = Object.values(S).filter(q => !FINAL.includes(q));
 /* Açılış: göl ve ilk iki cümle */
 export const ACILIS = sec('1-1');
-/* Bölüm araları: 1 tünele girerken (Aragon ve babası), 2 taş bekçi yıkılınca (Meri, ilk bakış), 3 canavar gömülünce (yıllar, savaş, ışık) */
-export const ARA = { 1: sec('3-1', '3-2', '3-3'), 2: sec('4-1', '4-3', '5-2', '5-3'), 3: sec('6-1', '6-2', '9-1', '9-2', '9-3', '9-5'), 4: sec('11-1'), 5: sec('12-2') };
+/* Bölüm araları, oynanış sırasıyla. Her ara önce bir hatıra anlatır, son satırı hemen ardından oynanan yere bağlar:
+   6 Avlu'dan önce (kale düşer, ışık Aragon'u kaldırır), 1 tünele girerken (Aragon ve babası; tek yol, kestirme), 7 taş bekçiden önce,
+   2 taş bekçi yıkılınca (Meri, ilk bakış, ayrılık; Meri limana iner), 4 göl canavarından önce, 3 canavar gömülünce (göl susar, adada biri var), 5 adadan sonra (ada bölünür, bölüm biter) */
+export const ARA = { 6: sec('9-1', '9-2', '9-3', '9-5'), 1: sec('3-1', '3-2', '3-3', '9-6', '10-2'), 7: sec('10-3'), 2: sec('4-1', '4-3', '5-2', '5-3', '6-1', '10-7'), 4: sec('11-1'), 3: sec('11-3', '12-1'), 5: sec('12-2', '12-3') };

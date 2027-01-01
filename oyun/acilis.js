@@ -2,7 +2,7 @@
    Oyundan filme duman ve kor içinden geçilir (film.ac), bitince aynı yoldan oyuna dönülür (film.kapa); sesleri ses/film. "Geç" düğmesi katmanı kapatır, ekrana dokunmak sonraki satıra geçer.
    Açılış: gölün ilk satırı, on iki saniye; ilk girişte menüden önce oynar.
    Bölüm arası: araOyna(n) o aranın satırlarını oynatır (ARA), oyunun ezgisi altında sürer.
-   Menüdeki Rivayet: bütün hikâye (KISA, 47 satır, yaklaşık 11 dakika), müzik satırın muzik alanına göre değişir, kalınan yer hatırlanır.
+   Menüdeki Rivayet: birinci bölümün sonuna kadar (KISA, 42 satır, yaklaşık 9 dakika), müzik satırın muzik alanına göre değişir, kalınan yer hatırlanır.
    Yazı en çok iki satırlık altyazılara bölünür (rivayet.js alt, arac/altyazi.py), her biri kayıtta okunduğu anda gelir.
    Altı gravür canlıdır (rivayet.js CANLI, resim/canli): video anlatımın anına bağlı yürür. Ötekilerde su, kor, kar, toz ve alev ışığı oynar (EFEKT).
    Kayıt satırdan 0,4 sn, filmin ilk satırında geçişle birlikte 1,3 sn sonra başlar; geç yüklenirse satır onu bekler, yüklenemezse yazı tek başına akar. Oyun duraklayınca ya da telefon arka plana geçince satırın saati de durur. */
