@@ -195,12 +195,12 @@ function yarala(k,e,yara,yon,guclu,olay){e.oy=0;const kut=k.kut>0;if(kut){yara*=
 export function darbe(e,k,olay){if(e.ad==='kurt')return isir(e,k,olay);if(e.d!=='saldir'||e.vurdu||e.st<e.T.vurus*.45)return;const m=(k.x-e.x)*e.yon;if(m<-.3||m>(e.tur==='firil'?2.05:e.ad==='er'?1.5:1.85)||k.y-e.y>1.1)return;
  if(k.koru>0||['dus','kalk'].includes(k.d)){if(k.d==='kacin'){e.vurdu=true;olay('siyrildi',k)}return}if(k.d==='asir')return;e.vurdu=true;if(k.d==='yar'&&k.yon===-e.yon)return;
  if(k.yon===-e.yon&&tamMi(k)){tamOdul(k,olay);gec(e,'sersem');e.sure=2.2;e.itme=e.yon*-3;return}
- if(k.d==='kalkan'&&k.yon===-e.yon&&!e.agir){if(k.st<.24){k.karsi=1.3;olay('karsila',k);gec(e,'sersem');e.sure=1.5;e.itme=e.yon*-2.2}else{olay('kalkan',k);k.itme=e.yon*2.4;k.sars=k.st+.28;gec(e,'dinlen');e.st=.15}return}
+ if(k.d==='kalkan'&&!e.agir){if(k.yon===-e.yon&&k.st<.24){k.karsi=1.3;olay('karsila',k);gec(e,'sersem');e.sure=1.5;e.itme=e.yon*-2.2}else{k.yon=-e.yon;olay('kalkan',k);k.itme=e.yon*2.4;k.sars=k.st+.28;gec(e,'dinlen');e.st=.15}return}
  k.can-=e.agir?2:1;k.itme=e.yon*(e.agir?5:3.2);k.koru=.8;if(k.can<=0){k.can=0;gec(k,'dus');olay('dustu',k)}else{gec(k,'yara');olay('yara',k)}}
 function isir(e,k,olay){if(e.d!=='saldir'||e.vurdu||e.st<.1)return;const m=(k.x-e.x)*e.yon;if(m<-.2||m>1.05||Math.abs(k.y-e.y)>1.35)return;
  if(k.koru>0||['dus','kalk','asir','tutun','tirman'].includes(k.d)){if(k.d==='kacin'){e.vurdu=true;olay('siyrildi',k)}return}e.vurdu=true;if(k.d==='yar'&&k.yon===-e.yon)return;
  if(k.yon===-e.yon&&tamMi(k)){tamOdul(k,olay);gec(e,'sersem');e.sure=2;e.itme=e.yon*-6;return}
- if(k.d==='kalkan'&&k.yon===-e.yon){if(k.st<.26){k.karsi=1.2;olay('karsila',k);gec(e,'sersem');e.sure=1.4;e.itme=e.yon*-5}else{olay('kalkan',k);k.itme=e.yon*2.2;k.sars=k.st+.28;gec(e,'kac')}return}
+ if(k.d==='kalkan'){if(k.yon===-e.yon&&k.st<.26){k.karsi=1.2;olay('karsila',k);gec(e,'sersem');e.sure=1.4;e.itme=e.yon*-5}else{k.yon=-e.yon;olay('kalkan',k);k.itme=e.yon*2.2;k.sars=k.st+.28;gec(e,'kac')}return}
  k.can--;k.itme=e.yon*3;k.koru=.8;if(k.can<=0){k.can=0;gec(k,'dus');olay('dustu',k)}else{gec(k,'yara');olay('yara',k)}}
 /* Meri'nin dondurması: uyanık en yakın düşman olduğu yerde kalır, donukken yarası büyük olur */
 export const DON_SURE=2.6,DON_SOGU=4,DON_ERIM=8.5,IYI_CAN=2,IYI_SOGU=3,IYI_ERIM=3.2,KALDIR_ERIM=2.1,KALDIR_SURE=1.1;

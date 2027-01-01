@@ -546,6 +546,7 @@ for(const b of document.querySelectorAll('#hiz button'))b.onclick=()=>hizSec(+b.
 let rnk=1;try{if(localStorage.getItem('meher-renk')==='0')rnk=0}catch{}
 function rnkSec(v){rnk=v;U.uRk.value=v;document.body.dataset.renk=v;if(S)S.zemin();for(const b of document.querySelectorAll('#rnk button'))b.setAttribute('aria-pressed',+b.dataset.r===v);try{localStorage.setItem('meher-renk',v)}catch{}}
 for(const b of document.querySelectorAll('#rnk button'))b.onclick=()=>rnkSec(+b.dataset.r);rnkSec(rnk);
+const tusCiz=()=>{const t=window.TUSBOY;$('tusV').textContent='%'+Math.round(t.v*100);$('tusAz').disabled=t.v<=t.AZ;$('tusCok').disabled=t.v>=t.COK};$('tusAz').onclick=()=>{window.TUSBOY.sec(window.TUSBOY.v-.1);tusCiz()};$('tusCok').onclick=()=>{window.TUSBOY.sec(window.TUSBOY.v+.1);tusCiz()};tusCiz();
 let grf=1;try{if(localStorage.getItem('meher-grafik')==='0')grf=0}catch{}
 function grfSec(v){grf=v;U.uKal.value=v;B.m.uniforms.kl.value=v;if(S)S.kalite(v);for(const b of document.querySelectorAll('#grf button'))b.setAttribute('aria-pressed',+b.dataset.g===v);try{localStorage.setItem('meher-grafik',v)}catch{}}
 for(const b of document.querySelectorAll('#grf button'))b.onclick=()=>grfSec(+b.dataset.g);grfSec(grf);
