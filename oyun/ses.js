@@ -86,13 +86,13 @@ for(const q of['touchend','pointerup','click','keydown'])addEventListener(q,doku
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&!durdu&&ac.state!=='running'){const q=ac.resume();if(q)q.catch(()=>{})}});
 /* müzik: oyuncunun kendi ezgisi çalar, dövüşte savaş davulu yavaşça girer, adadaki buluşmada kavuşma ezgisi başlar */
 const PR={};let tema='';
-function parca(ad){if(PR[ad])return PR[ad];const a=new Audio('ses/'+ad+'.mp3');a.loop=ad!=='kavusma';a.preload='auto';const g=ac.createGain();g.gain.value=0;try{ac.createMediaElementSource(a).connect(g);g.connect(ana)}catch{}return PR[ad]={a,g,h:0}}
+function parca(ad){if(PR[ad])return PR[ad];const a=new Audio('ses/'+ad+'.mp3');a.loop=ad!=='kavusma';a.preload='auto';const g=ac.createGain();g.gain.value=0;try{ac.createMediaElementSource(a).connect(g);g.connect(mbus())}catch{}return PR[ad]={a,g,h:0}}
 export function parcaCal(ad,hedef,sure=1.5){if(!ac)return;const p=parca(ad);if(hedef>0&&p.a.paused){const q=p.a.play();if(q)q.catch(()=>{})}p.h=hedef;const t=ac.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setValueAtTime(p.g.gain.value,t);p.g.gain.linearRampToValueAtTime(hedef,t+sure);if(hedef<=0)setTimeout(()=>{if(p.h<=0)p.a.pause()},sure*1000+250)}
 /* telefon, dokunuşla başlamamış sesi sonradan çalmaz: ilk dokunuşta bütün parçaların kilidi açılır */
-function kilit(){for(const ad of['aragon','meri','savas','kavusma']){const p=parca(ad),q=p.a.play();if(q)q.then(()=>{if(p.h<=0)p.a.pause()}).catch(()=>{})}}
-function temaGec(ad){if(tema===ad)return;if(tema)parcaCal(tema,0,3);parcaCal('savas',0,2);tema=ad;const p=parca(ad);if(ad==='kavusma')try{p.a.currentTime=0}catch{}parcaCal(ad,ad==='kavusma'?.62:.5,3);if(mz)mz.sv=0}
+function kilit(L=['aragon','meri','savas','kavusma']){for(const ad of L){const p=parca(ad),q=p.a.play();if(q)q.then(()=>{if(p.h<=0)p.a.pause()}).catch(()=>{})}}
+function temaGec(ad){if(tema===ad)return;if(tema)parcaCal(tema,0,3);parcaCal('savas',0,2);tema=ad;const p=parca(ad);if(ad==='kavusma')try{p.a.currentTime=0}catch{}parcaCal(ad,ad==='kavusma'?.62:SH?0:.5,3);if(mz)mz.sv=0}
 export function muzik(rol){if(!ac)return;if(!mz)mz={v:0,yak:0,sv:0};temaGec(rol==='meri'?'meri':'aragon')}
-export const ruh=(savas,yakin,dt)=>{if(mz){mz.v+=((savas?1:0)-mz.v)*Math.min(1,dt*(savas?.35:.8));mz.yak=yakin;if(tema&&tema!=='kavusma'){const h=mz.v>.04?Math.round(mz.v*10)/10:0;if(h!==mz.sv){mz.sv=h;parcaCal('savas',h*.7,.6);parcaCal(tema,.5-.22*h,.6)}}}};
+export const ruh=(savas,yakin,dt)=>{if(mz){if(SH&&SH!=='tunel'){mz.v=0;mz.yak=yakin;return}mz.v+=((savas?1:0)-mz.v)*Math.min(1,dt*(savas?.35:.8));mz.yak=yakin;if(tema&&tema!=='kavusma'){const h=mz.v>.04?Math.round(mz.v*10)/10:0;if(h!==mz.sv){mz.sv=h;parcaCal('savas',h*.7,.6);if(SH)donguCal(SH,DG[SH][1]-.22*h,.6);else parcaCal(tema,.5-.22*h,.6)}}}};
 
 Object.assign(CAL,{tane(){const f=[784,880,1046,1174,1318][Math.random()*5|0];o(f*2,f*2.01,.18,.018,'sine')},kukres(){for(const[f,g,q]of[[88,0,.26],[132,.03,.18],[61,.08,.24]]){o(f,f*1.4,.35,q,'sawtooth',g);o(f*1.4,f*.6,.9,q,'sawtooth',g+.3)}n(600,1300,.4,.3,.9);n(1200,200,1,.4,.8,'bandpass',.3)},
  erdog(){n(150,60,.7,.5,.7,'lowpass');for(let i=0;i<4;i++)n(900-i*130,300,.09,.16,2,'bandpass',i*.11)},erhazir(){n(300,520,.3,.10,1.5)},ersavur(){n(380,1100,.18,.16,1.2)},okcuger(){o(170,300,.7,.04,'triangle');n(600,1300,.7,.04,3)},eok(){n(1200,3600,.14,.2,1.6);o(280,130,.1,.14,'triangle')},basdog(){n(110,50,1,.8,.7,'lowpass');o(80,60,.8,.3,'sawtooth')},dagildi(){n(700,120,.5,.35,.8)}});
@@ -106,3 +106,36 @@ Object.assign(CAL,{ydikenh(){n(2600,1400,.16,.07,4);o(140,120,.2,.08,'triangle')
 /* ortam sesi: bölüme göre döngü (tunel, kiyi); kayıt daha çözülmediyse sonraki karede yeniden denenir */
 let ort=null;export function ortam(ad){if(!ac||ac.state!=='running'||(ort?ort.ad:'')===(ad||''))return;if(ort){const{s,g}=ort;g.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>{try{s.stop()}catch{}},2200);ort=null}if(!ad)return;const q=ORN[YO+ad];if(!q)return;
  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=q.b;s.loop=true;s.loopStart=q.bas+.03;s.loopEnd=q.b.duration-.06;g.gain.value=0;g.gain.setTargetAtTime(.55,ac.currentTime,.8);s.connect(g).connect(ana);s.start(0,q.bas+.03);ort={ad,s,g}}
+/* ---- anlatım ve döngü müzikleri (1.1.2027) ---- */
+/* bütün müzik tek düğümden geçer: anlatım sürerken üçte bire iner */
+let MB=null;function mbus(){if(!MB){MB=ac.createGain();MB.connect(ana)}return MB}
+const muzKis=v=>{if(ac)mbus().gain.setTargetAtTime(v?.33:1,ac.currentTime,v?.1:.28)};
+export const sesDurdu=()=>durdu;
+const coz=ad=>fetch('ses/'+ad+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)));
+/* anlatım kayıtları: yalnız istenen satırlar bellekte tutulur */
+const AN={};let an=null;
+export function anlatiYukle(L){if(!ac)return;for(const k in AN)if(!L.includes(k))delete AN[k];for(const ad of L)if(!AN[ad]){const y=AN[ad]={};coz('anlati/'+ad).then(b=>{y.b=b}).catch(()=>{y.yok=1})}}
+/* 1: başladı, 0: daha hazır değil, -1: yüklenemedi */
+export function anlatiCal(ad,bitti){const y=AN[ad];if(!ac)return 0;if(!y||y.yok)return-1;if(!y.b||ac.state!=='running')return 0;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=y.b;g.gain.value=1.5;s.connect(g).connect(ana);const bu=an={s,g,ad};s.onended=()=>{if(an!==bu)return;an=null;muzKis(0);bitti&&bitti()};s.start();muzKis(1);return 1}
+export function anlatiKis(sn=.15){if(!an)return;const{s,g}=an,t=ac.currentTime;an=null;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sn);try{s.stop(t+sn+.02)}catch{}muzKis(0)}
+export const anlatiSuruyor=()=>!!an&&ac.state==='running';
+/* menüdeki rivayetin müziği: parçalar aynı yükseklikte duyulsun diye her birinin düzeyi ayrı */
+const RM={rivayet:.85,aragon:.93,meri:.89,rivayet_nefes:.72,savas:.78,kavusma:1.2};let rm='';
+export function rivMuzik(ad){if(!ac||ad===rm)return;if(!rm&&ad)kilit(['rivayet','rivayet_nefes']);if(rm)parcaCal(rm,0,2.2);rm=ad;const k=PR.kavusma;if(k)k.a.loop=ad==='kavusma';if(ad)parcaCal(ad,RM[ad]||.85,1.8)}
+/* döngü: [gerçek uzunluk (44100 örnek), düzey, dosya sonundaki boşluk]. Tarayıcı MP3 başındaki boşluğu kırpmış da olabilir, kırpmamış da: çözülen uzunluktan anlaşılır */
+const DG={canavar:[1588230,.6,425],bekci:[1881362,.6,1053],tunel:[1543222,.5,505]},DN={};let SH='';
+function donguAl(ad){if(!ac)return;const d=DN[ad]||(DN[ad]={h:0,yer:0});if(d.b||d.ist)return;d.ist=1;for(const k in DN)if(k!==ad&&DN[k].h<=0&&!DN[k].s)DN[k].b=null;
+ coz(ad).then(b=>{const[n,,son]=DG[ad];d.b=b;d.n=n/44100;d.bas=Math.max(0,b.duration-d.n-son/44100);if(b.duration-d.n<.003)d.bas=0;dikis(b,d);d.ist=0;if(d.h>0)donguCal(ad,d.h,2)}).catch(()=>{d.ist=0;d.son=ac.currentTime})}
+/* dikiş: parçanın son 15 ms'i başıyla karışır, döngü başın bu kısmını atlayarak döner. MP3 sıkıştırması uçlarda sıçrama bırakıyor, yoksa çıt duyulur */
+const DK=.015;function dikis(b,d){const r=b.sampleRate,w=Math.round(DK*r),b0=Math.round(d.bas*r),s0=Math.min(b.length,Math.round((d.bas+d.n)*r))-w;for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<w;i++){const u=(i+.5)/w*Math.PI/2;x[s0+i]=x[s0+i]*Math.cos(u)+x[b0+i]*Math.sin(u)}}d.b0=(b0+w)/r;d.b1=(s0+w)/r}
+const donguYer=d=>{const y=d.yer+ac.currentTime-d.t0;return y<d.n?y:DK+(y-DK)%(d.n-DK)};
+function donguCal(ad,h,sure){const d=DN[ad]||(DN[ad]={h:0,yer:0});d.h=h;if(!d.b){if(h>0)donguAl(ad);return}const t=ac.currentTime;if(h>0&&!d.s){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=d.b;s.loop=true;s.loopStart=d.b0;s.loopEnd=d.b1;g.gain.value=0;s.connect(g).connect(mbus());s.start(0,d.bas+d.yer);Object.assign(d,{s,g,t0:t})}
+ if(!d.s)return;const v=d.g.gain;v.cancelScheduledValues(t);v.setValueAtTime(v.value,t);v.linearRampToValueAtTime(Math.max(0,h),t+sure);if(h<=0)setTimeout(()=>{if(d.h>0||!d.s)return;d.yer=donguYer(d);try{d.s.stop()}catch{}d.s=null},sure*1000+250)}
+/* sahnenin ana müziği: '' karakter teması, tunel, bekci, canavar. Patron çalarken tema ve savaş davulu susar. hazir: sırası yaklaşan parça */
+export function sahneMuzik(ad,hazir){if(!ac||!mz)return;if(hazir&&!(DN[hazir]&&DN[hazir].son>ac.currentTime-5))donguAl(hazir);if(ad===SH)return;const e=SH;SH=ad;if(e)donguCal(e,0,e==='tunel'?1.5:3);
+ if(ad){donguCal(ad,DG[ad][1],2);if(tema)parcaCal(tema,0,2);if(ad!=='tunel'){mz.v=0;parcaCal('savas',0,2)}}else if(tema&&tema!=='kavusma')parcaCal(tema,.5,3);mz.sv=mz.v>.04?-1:0}
+/* iPhone arka plandan dönünce ilk istekte açmayabilir: biraz sonra bir kez daha */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{if(ac&&!durdu&&!document.hidden&&ac.state!=='running'){const q=ac.resume();if(q)q.catch(()=>{})}},350)});
+/* deneme: döngü noktasının iki yanından birer saniye */
+export const donguDik=async ad=>{const d=DN[ad],r=d.b.sampleRate,O=new OfflineAudioContext(1,r*2,r),q=O.createBufferSource();q.buffer=d.b;q.loop=true;q.loopStart=d.b0;q.loopEnd=d.b1;q.connect(O.destination);q.start(0,d.b1-1);return(await O.startRendering()).getChannelData(0)};
+export const sesDurum=()=>({hal:ac?ac.state:'',an:an?an.ad:'',anYuk:Object.keys(AN).filter(k=>AN[k].b),kis:MB?MB.gain.value:1,tema,sahne:SH,rm,sv:mz?mz.sv:0,parca:Object.fromEntries(Object.entries(PR).map(([k,p])=>[k,[+p.g.gain.value.toFixed(3),!p.a.paused]])),dongu:Object.fromEntries(Object.entries(DN).map(([k,d])=>[k,{v:d.s?+d.g.gain.value.toFixed(3):0,cal:!!d.s,yer:d.s?donguYer(d):d.yer,bas:d.bas,n:d.n}]))});
