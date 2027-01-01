@@ -8,7 +8,7 @@ export const parcali=(t,...n)=>{for(let i=2;i<n.length;i+=2)if(t<=n[i])return ic
 const kisa=n=>n.replace(/^mixamorig:?/,'');
 const kemikler=k=>{const o={};k.traverse(b=>{if(b.isBone)o[kisa(b.name)]=b});return o};
 /* yürüyüş takımları: hangi durumda hangi klip */
-const HZ={},TZ={duz:{dur:'dur',savas:'sav2',yuru:'yuru',kos:'kos'},yarali:{dur:'ydur',savas:'ydur',yuru:'yyuru',kos:'ykos'},guclu:{dur:'dur',savas:'sav2',yuru:'yuru',kos:'kos2'},asker:{dur:'adur',savas:'adur',yuru:'ayur',kos:'kos2',geri:'ager'},bitik:{dur:'ydur',savas:'ydur',yuru:'ayur',kos:'kos2',geri:'ager'},meri:{dur:'dur',savas:'dur',yuru:'yuru',kos:'mkos'}},DON=new Set(['dur','yuru','kos','savas','blok','yyuru','ykos','ydur','kos2','sav2','adur','ayur','ager','mkos','mdur']);
+const HZ={},TZ={duz:{dur:'dur',savas:'sav2',yuru:'yuru',kos:'kos'},yarali:{dur:'ydur',savas:'ydur',yuru:'yyuru',kos:'ykos'},guclu:{dur:'dur',savas:'sav2',yuru:'yuru',kos:'kos2'},asker:{dur:'adur',savas:'adur',yuru:'ayur',kos:'kos2',geri:'ager'},bitik:{dur:'ydur',savas:'ydur',yuru:'ayur',kos:'kos2',geri:'ager'},meri:{dur:'dur',savas:'dur',yuru:'yuru',kos:'mkos'},tas:{dur:'adur',savas:'adur',yuru:'ayur',kos:'kos2',geri:'ager'}},DON=new Set(['dur','yuru','kos','savas','blok','yyuru','ykos','ydur','kos2','sav2','adur','ayur','ager','mkos','mdur']);
 let M,klip={},kosHiz=3,yuruHiz=1.1,kalca=1;
 export function hazirla(modeller){M=modeller;const A=M.aragon;
  for(const c of A.animations){c.tracks=c.tracks.filter(t=>!t.name.endsWith('.scale'));klip[c.name]=c}
@@ -24,7 +24,8 @@ export function hazirla(modeller){M=modeller;const A=M.aragon;
   for(const s of t.times){mx.setTime(Math.min(s,klip.zipla.duration*.999));m.updateMatrixWorld(true);k.LeftFoot.getWorldPosition(p);k.RightFoot.getWorldPosition(q);kald.push(Math.min(p.y,q.y)-.12)}
   kald.forEach((h,i)=>{t.values[i*3+2]+=h*100;t.values[i*3+1]=t.values[1]});a.stop()}
 }
-function klipler(oran){const o={};for(const n in klip){const c=klip[n].clone();if(oran!==1)for(const t of c.tracks)if(t.name.endsWith('.position'))for(let i=0;i<t.values.length;i++)t.values[i]*=oran;o[n]=c}return o}
+export const KL=()=>klip;const KLP={};function klipler(oran){const a=oran.toFixed(3);return KLP[a]||=klipler0(oran)}
+function klipler0(oran){const o={};for(const n in klip){const c=klip[n].clone();if(oran!==1)for(const t of c.tracks)if(t.name.endsWith('.position'))for(let i=0;i<t.values.length;i++)t.values[i]*=oran;o[n]=c}return o}
 /* ---- kemik yardımcıları ---- */
 function dondurD(b,q){b.parent.getWorldQuaternion(Q[0]);Q[1].copy(Q[0]).invert().multiply(q).multiply(Q[0]);b.quaternion.premultiply(Q[1]);b.updateMatrixWorld(true)}
 function eksenDon(b,eksen,aci){dondurD(b,Q[2].setFromAxisAngle(eksen,aci))}
@@ -122,7 +123,7 @@ const yumu=u=>{u=sik(u);return u*u*(3-2*u)};
 function kenarPoz(b,k,s){b.duz=k.d==='tutun'||k.d==='tirman';b.elG=0;if(k.d==='tutun'){b.elG=Math.min(1,s*9);return['asi',.5]}if(k.d==='tirman'){b.elG=1-yumu((s/.62-.42)/.3);return['tirman',.12+Math.min(1,s/.62)*.52]}return null}
 function kenarEl(b,k){if(!(b.elG>.01))return;for(const[e,z]of[['Left',-.2],['Right',.2]]){const h=V[11].set(k.kenar+k.yon*.07,k.tepe+.03,b.z+z*k.yon);ik(b.K[e+'Arm'],b.K[e+'ForeArm'],b.K[e+'Hand'],h,b.elG,v3(0,-.4,z))}b.dis.updateMatrixWorld(true)}
 /* kalkanı kola ya da sırta oturtur */
-function kalkanKur(b,kal,on,dt,yuk=1.12,ile=.36){const K=b.K,I=b.ileri;b.kg=(b.kg||0)+((on?1:0)-(b.kg||0))*Math.min(1,dt*18);const g=b.kg,h=V[11];
+export function kalkanKur(b,kal,on,dt,yuk=1.12,ile=.36){const K=b.K,I=b.ileri;b.kg=(b.kg||0)+((on?1:0)-(b.kg||0))*Math.min(1,dt*18);const g=b.kg,h=V[11];
  if(g>.02){h.copy(I).multiplyScalar(ile).add(b.dis.position);h.y+=yuk;h.z+=.05;ik(K.LeftArm,K.LeftForeArm,K.LeftHand,h,g,v3(0,-1,0))}
  return g}
 export class Aragon extends Beden{
@@ -157,8 +158,8 @@ export class Aragon extends Beden{
   if(ek);else if(d==='vur1'){ek='v1';et=VUR1(s);hz=28}else if(d==='vur2'){ek='v2';et=VUR2(s);hz=28}else if(d==='vur3'){ek='v3';et=VUR3(s);hz=28}else if(d==='hvur'){ek='dal';et=HVUR(s);hz=30}else if(d==='hvur2'){ek='hv2';et=s*1.85;hz=32}else if(d==='hvur3'){ek='hv3';et=s*2.55;hz=32}
   else if(d==='kacin'){ek=yr?'mkac':'yuv';et=yr?.05+s*1.7:.06+s*2.35;hz=34}else if(d==='kalkan'){if(s<.01+k.sars){ek='blv';et=.42-(k.sars-s)}else{ek='bl';et=t%1.3}hz=30}else if(d==='yara'){const n=Math.round(k.can||0)%3;ek=['ya1','ya2','ya3'][n];et=[.08,.10,.16][n]+s*[1.3,1.5,2.0][n];hz=30}else if(d==='dus'){ek='dusy';et=Math.min(3.85,.1+s*2.3)}else if(d==='kalk'){ek='ykalk';et=1.0+s*2.9;hz=12}
   if(!ek){const q=this.araAl(k,dt);if(q){[ek,et]=q;hz=24}}else this.ov=null;
-  this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.92,egil:eg+(d==='yer'&&this.hv>3&&!yr?.05:0)});if(!['dus','kalk','uyan','kacin','hkac','asir','duvar','tutsak'].includes(d))this.bak(k.bak,dt,t,yr?.06:savas?.030:.018,yr?3.4:savas?3:1.8);kenarEl(this,k);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir();{const g=!!ke||d==='cek';this.kilic.visible=!g;this.kin.visible=g}
-  this.dis.updateMatrixWorld(true);const on=d==='kalkan',g=kalkanKur(this,this.kal,on,dt),K=this.K;
+  this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.92,egil:eg+(d==='yar'?.42:0)+(d==='yer'&&this.hv>3&&!yr?.05:0)});if(!['dus','kalk','uyan','kacin','hkac','asir','duvar','tutsak'].includes(d))this.bak(k.bak,dt,t,yr?.06:savas?.030:.018,yr?3.4:savas?3:1.8);kenarEl(this,k);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir();{const g=!!ke||d==='cek';this.kilic.visible=!g;this.kin.visible=g}
+  this.dis.updateMatrixWorld(true);const on=d==='kalkan'||d==='yar',g=kalkanKur(this,this.kal,on,dt,d==='yar'?1.24:1.12,d==='yar'?.46:.36),K=this.K;
   // sırttaki yer ile koldaki yer arasında
   K.Spine2.getWorldPosition(V[0]);V[0].addScaledVector(this.ileri,-.25);V[0].y+=.06;K.LeftHand.getWorldPosition(V[1]);V[1].addScaledVector(this.ileri,.07);
   this.p.lerpVectors(V[0],V[1],g);this.kal.position.copy(this.p);V[2].copy(this.ileri).multiplyScalar(g>.5?-1:1);V[2].z-=g>.5?.75:0;V[2].y+=g>.5?0:.12;V[2].normalize();

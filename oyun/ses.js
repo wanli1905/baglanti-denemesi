@@ -74,3 +74,6 @@ function kilit(){for(const ad of['aragon','meri','savas','kavusma']){const p=par
 function temaGec(ad){if(tema===ad)return;if(tema)parcaCal(tema,0,3);parcaCal('savas',0,2);tema=ad;const p=parca(ad);if(ad==='kavusma')try{p.a.currentTime=0}catch{}parcaCal(ad,ad==='kavusma'?.62:.5,3);if(mz)mz.sv=0}
 export function muzik(rol){if(!ac)return;if(!mz)mz={v:0,yak:0,sv:0};temaGec(rol==='meri'?'meri':'aragon')}
 export const ruh=(savas,yakin,dt)=>{if(mz){mz.v+=((savas?1:0)-mz.v)*Math.min(1,dt*(savas?.35:.8));mz.yak=yakin;if(tema&&tema!=='kavusma'){const h=mz.v>.04?Math.round(mz.v*10)/10:0;if(h!==mz.sv){mz.sv=h;parcaCal('savas',h*.7,.6);parcaCal(tema,.5-.22*h,.6)}}}};
+
+Object.assign(CAL,{tane(){const f=[784,880,1046,1174,1318][Math.random()*5|0];o(f*2,f*2.01,.18,.018,'sine')},kukres(){for(const[f,g,q]of[[88,0,.26],[132,.03,.18],[61,.08,.24]]){o(f,f*1.4,.35,q,'sawtooth',g);o(f*1.4,f*.6,.9,q,'sawtooth',g+.3)}n(600,1300,.4,.3,.9);n(1200,200,1,.4,.8,'bandpass',.3)},
+ erdog(){n(150,60,.7,.5,.7,'lowpass');for(let i=0;i<4;i++)n(900-i*130,300,.09,.16,2,'bandpass',i*.11)},erhazir(){n(300,520,.3,.10,1.5)},ersavur(){n(380,1100,.18,.16,1.2)},okcuger(){o(170,300,.7,.04,'triangle');n(600,1300,.7,.04,3)},eok(){n(1200,3600,.14,.2,1.6);o(280,130,.1,.14,'triangle')},basdog(){n(110,50,1,.8,.7,'lowpass');o(80,60,.8,.3,'sawtooth')},dagildi(){n(700,120,.5,.35,.8)}});

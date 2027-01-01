@@ -46,7 +46,7 @@ export class Gol{
   // kırılan tahtalar
   if(this.n===2)for(const q of this.parca){const u=q.userData;if(!u.d)continue;const kr=e.faz>=2&&(e.d!=='kalk'||e.st>.9);if(kr){u.t+=dt;const k=u.t;q.position.y=-Math.min(5,2.2*k*k+.3*k);q.rotation.z=u.w*Math.min(1.1,k*1.5);q.rotation.x=.4*Math.min(1,k);q.visible=k<1.6}}
   // dalga
-  this.dal.forEach((q,i)=>{const d=e.dalga&&e.dalga[i];q.visible=!!d&&this.n===2;if(!q.visible)return;const b=sik((d.t??1)*3,.15);q.position.set(d.x-d.yon*.35,-.62+.5*b,-.75);q.rotation.y=d.yon>0?0:Math.PI;q.scale.set(1.0,1.22*b,.78)});
+  this.dal.forEach((q,i)=>{const d=e.dalga&&e.dalga[i];q.visible=!!d&&this.n===2;if(!q.visible)return;const b=sik((d.t??1)*3,.15);q.position.set(d.x-d.yon*.35,-.34+.28*b,-.45);q.rotation.y=d.yon>0?0:Math.PI;q.scale.set(.86,.60*b,.78)});
   // gölge
   const al=e.d==='alti'&&this.n===2;this.iz.value+=((al?gor:0)-this.iz.value)*Math.min(1,dt*(al?9:14));this.gm.visible=this.iz.value>.01;if(al)this.gm.position.set(e.ax??e.hx,.035,.15);this.gm.material.uniforms.k.value=al&&(e.st>.001)&&e.kab?1:0;
   this.ym.material.uniforms.f.value=f;this.ym.material.uniforms.m.value.x=kx;this.ym.visible=this.n===2&&f>.02;
