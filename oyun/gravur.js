@@ -112,7 +112,7 @@ export class Baski{
   float z(vec2 p){float q=texture2D(d,p).x*2.-1.;return 2.*yf.x*yf.y/(yf.y+yf.x-q*(yf.y-yf.x));}
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float g(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-  void main(){vec3 c=texture2D(s,v).rgb;vec2 e=px*kal;float o=z(v);float bl=0.,ao=0.,kv=0.;
+  void main(){vec4 c4=texture2D(s,v);vec3 c=c4.rgb;float gz=smoothstep(.25,.75,c4.a);/* saydamlığı 0 yazılan (gerçekçi) gövdeye mürekkep çizilmez */vec2 e=px*kal;float o=z(v);float bl=0.,ao=0.,kv=0.;
    if(kl>.5){
     // odak dışı: çok yakın ve çok uzak hafifçe yumuşar, göz oyun düzleminde kalır
     bl=max(smoothstep(od+24.,od+70.,o)*.8,smoothstep(od-3.4,od-6.2,o));
@@ -127,7 +127,7 @@ export class Baski{
    float a=z(v+vec2(e.x,0.)),b=z(v-vec2(e.x,0.)),q=z(v+vec2(0.,e.y)),w=z(v-vec2(0.,e.y));
    float k=max(abs(a+b-2.*o),abs(q+w-2.*o))/o;float ic=max(max(a,b),max(q,w))-o;
    float ed=smoothstep(.012,.05,k)*step(-.0001,ic-.0)*(1.-smoothstep(13.,40.,o));
-   ed*=1.-bl*.8;
+   ed*=(1.-bl*.8)*gz;kv*=gz;ao*=mix(.45,1.,gz);
    c=mix(c,c*vec3(.46,.40,.34),ao*.5);c=mix(c,vec3(1.,.965,.875),kv*.27*(1.-ed));
    c=mix(c,vec3(.085,.06,.048),ed*.88);
    vec2 p=gl_FragCoord.xy;float n=g(p*.55)*.5+g(p*.13+7.)*.3+g(p*.021)*.2;c*=.925+.125*n;
