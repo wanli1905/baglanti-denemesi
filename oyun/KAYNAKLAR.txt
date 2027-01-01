@@ -4,6 +4,7 @@ Aragon modeli: Tripo AI ücretsiz sürümüyle üretildi, geçicidir.
 Bağlantı: PeerJS, MIT (peerjs-LICENSE.txt).
 Çizim: three.js, MIT.
 Hikâye gravürleri: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5).
+Dövüş efektlerinin dokusu: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5).
 Müzik: VSCO-2 Community Edition çalgı kayıtlarından dizildi, CC0.
 Dövüş sesleri: Kenney RPG Audio ve Impact Sounds kayıtlarından katmanlandı, CC0.
 Anlatım: ElevenLabs. Patron ve tünel müzikleri: ElevenLabs Music v2.5, Creator planı.

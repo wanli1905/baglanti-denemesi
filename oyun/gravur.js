@@ -3,6 +3,10 @@ import * as THREE from 'three';
 export const U={uPx:{value:3},uIsik:{value:new THREE.Vector4(0,-99,0,0)},uLamba:{value:[0,1,2].map(()=>new THREE.Vector4(0,-99,0,0))},uSis:{value:new THREE.Vector4(11.5,26,0,1)},uZaman:{value:0},uKam:{value:new THREE.Vector3()},uKal:{value:1},
  /* boya: uRk 0 yalnız mürekkep, 1 elle boyanmış; güneş ve gölge rengi, uzaklığın alt/üst rengi, karanlığın rengi, ıslaklık bölüme göre değişir */
  uRk:{value:1},uGs:{value:new THREE.Vector3(1,1,1)},uGk:{value:new THREE.Vector3(1,1,1)},uUzA:{value:new THREE.Vector3(.80,.735,.62)},uUzU:{value:new THREE.Vector3(.93,.885,.79)},uKrn:{value:new THREE.Vector3(.115,.088,.07)},uIslak:{value:0}};
+/* dövüş efektleri gravür değildir: ışık, duman ve taş dokusu (resim/efekt.webp). Hücre h: (0,1) kılıç ışığı, (1,1) patlama, (0,0) duman, (1,0) taş.
+   Renk önceden çarpılmış yazılır: saydamlık azsa ışık eklenir, çoksa üstünü örter. Hedefin saydamlığı düşer: efektin üstüne mürekkep çizgisi basılmaz */
+export const EFD={value:null},EFG='uniform sampler2D ed;float dk(vec2 u,vec2 h){return texture2D(ed,(clamp(u,.012,.988)+h)*.5).x;}\n';
+export const KAR={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor};
 const BAS=`
 #ifndef GRV
 #define GRV
@@ -124,16 +128,18 @@ export class Baski{
      ao=min(1.,ao/5.)*yk;
      {float rp=2.*kal*px.y*o/1.87;vec2 f=e*2.;float lim=rp*4.;for(int i=0;i<2;i++){vec2 g2=i==0?vec2(f.x,0.):vec2(0.,f.y);float za=z(v+g2),zb=z(v-g2);if(abs(o-za)<lim&&abs(o-zb)<lim)kv=max(kv,-(1./za+1./zb-2./o)*o*o/rp);}kv=smoothstep(.30,.95,kv)*yk;}}
    }
+   // hız: kenarlar göz bebeğinden dışarı akar, aralarından yumuşak ışık geçer
+   float gm=0.;if(hz>.01){vec2 rr=v-.5;float ln=length(rr*vec2(1.,.9));gm=smoothstep(.24,.66,ln)*min(1.,hz);if(gm>.01){vec3 bz=c;for(int i=1;i<6;i++)bz+=texture2D(s,v-rr*float(i)*.022*gm).rgb;c=mix(c,bz/6.,min(1.,gm*2.));
+     float an=atan(rr.y*px.x/px.y,rr.x)*13.,in2=1.-abs(fract(an)-.5)*2.,hh=h(vec2(floor(an),to));c+=vec3(1.,.90,.72)*in2*in2*smoothstep(.55,1.,hh)*gm*.16;}}
    float a=z(v+vec2(e.x,0.)),b=z(v-vec2(e.x,0.)),q=z(v+vec2(0.,e.y)),w=z(v-vec2(0.,e.y));
    float k=max(abs(a+b-2.*o),abs(q+w-2.*o))/o;float ic=max(max(a,b),max(q,w))-o;
    float ed=smoothstep(.012,.05,k)*step(-.0001,ic-.0)*(1.-smoothstep(13.,40.,o));
-   ed*=(1.-bl*.8)*gz;kv*=gz;ao*=mix(.45,1.,gz);
+   ed*=(1.-bl*.8)*gz*(1.-gm*.75);kv*=gz;ao*=mix(.45,1.,gz);
    c=mix(c,c*vec3(.46,.40,.34),ao*.5);c=mix(c,vec3(1.,.965,.875),kv*.27*(1.-ed));
    c=mix(c,vec3(.085,.06,.048),ed*.88);
    vec2 p=gl_FragCoord.xy;float n=g(p*.55)*.5+g(p*.13+7.)*.3+g(p*.021)*.2;c*=.925+.125*n;
    vec2 r=v-.5;float vg=smoothstep(.30,.86,length(r*vec2(1.,1.08)));c=mix(c,c*vec3(.34,.28,.23),vg*.85);
    c=mix(c,vec3(.45,.03,.07)*(.4+c.r*.6),kan*smoothstep(.22,.75,length(r)));
-   if(hz>.01){float an=atan(r.y*px.x/px.y,r.x)*26.,ln=length(r*vec2(1.,.9)),hh=h(vec2(floor(an),to));float in2=abs(fract(an)-.5)*2.;float ba=mix(.62,.30,hz)+hh*.22;c=mix(c,vec3(.09,.06,.05),step(ba,ln)*step(in2,(ln-ba)*3.2*hz)*step(.42,hh)*.9);}
    c=mix(c,vec3(1.,.96,.87),parla);c*=1.-kar;gl_FragColor=vec4(c,1.);}`});
   this.sc=new THREE.Scene();this.k=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.m);q.frustumCulled=false;this.sc.add(q)}
  boyut(w,h,k){this.h.setSize(w,h);this.m.uniforms.px.value.set(1/w,1/h);this.m.uniforms.kal.value=k}

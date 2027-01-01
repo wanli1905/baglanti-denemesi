@@ -13,9 +13,9 @@ export const YOLLAR={
   run:{xs:[337.4,339.4,341.4,343.4],kapi:346.4},
   blok:{x:373.6,h:1.5,sol:371.4,sag:380},
   dalga:[
-   {x:317.6,al:[315.6,328.6],hak:2,ok:1,g:['eeeo','eeeeo','eeoo'],yz:'Tünelin bekçileri uyandı.',yzm:'Tünelin bekçileri uyandı. Arkadan vur.'},
-   {x:350.4,al:[348.4,361.4],hak:2,ok:2,g:['eeeoo','aeeo'],yz:'Kapının ardında bekliyorlarmış.',yzm:'Kapının ardında bekliyorlarmış. Önce okçular.'},
-   {x:384,al:[381.6,397.6],hak:2,ok:2,g:['eeoo','kkee','beeeo'],yz:'Mezar odasının önü tutulmuş. Son sürü!',yzm:'Mezar odasının önü tutulmuş. Başlarındakini vur.'}]},
+   {x:317.6,al:[315.6,328.6],hak:2,ok:1,g:['eeeo','yee','yeeoo'],yz:'Tünelin bekçileri uyandı.',yzm:'Tünelin bekçileri uyandı. Arkadan vur.'},
+   {x:350.4,al:[348.4,361.4],hak:2,ok:2,g:['ggeo','aego'],yz:'Kapının ardında bekliyorlarmış.',yzm:'Kapının ardında bekliyorlarmış. Önce okçular.'},
+   {x:384,al:[381.6,397.6],hak:2,ok:2,g:['ygoo','kkge','bygeo'],yz:'Mezar odasının önü tutulmuş. Son sürü!',yzm:'Mezar odasının önü tutulmuş. Başlarındakini vur.'}]},
  2:{ad:'Göl kıyısı',oda:2,x0:450,x1:598.6,bas:[452.6,451.2],cik:596.4,zb:6,isik:2,
   yer:[[447,512,0],[519.2,542,0],[542,601,3.6],[471.7,473.3,1.1],[475.9,477.5,1.1],[480.1,481.7,1.1]],
   gelgit:{x0:470.2,x1:483.2,per:4.4},
@@ -25,16 +25,20 @@ export const YOLLAR={
   blok:{x:537.4,h:1.5,sol:535.4,sag:542},
   dalga:[
    {x:456,al:[453.6,468.6],hak:2,ok:2,g:['eeeoo','aeeo','kkeee'],yz:'Kıyı uyanıyor. Göl bunları üstüne salıyor.',yzm:'Kıyı uyanıyor. Okçuları sen sustur.'},
-   {x:487,al:[484.6,498.6],hak:3,ok:2,g:['eeeeoo','Beeeo'],yz:'Dev bir sürü başı! Kükremeden düşür.',yzm:'Dev bir sürü başı! Işık okunu ona sakla.'},
-   {x:522.6,al:[520.2,535],hak:3,ok:2,g:['kkeeo','aeeoo','beeeeo'],yz:'Kurtlar ve taş erler birlikte geliyor.',yzm:'Kurtlar geliyor. Aragon’un arkasında kal.'},
-   {x:546,al:[543.6,561.4],hak:3,ok:3,g:['eeeeoo','akkeo','eeeeooo'],yz:'Yıkık surun bekçileri.',yzm:'Yıkık surun bekçileri. Okçular çok, kubbeni kur.'},
-   {x:573.6,al:[571.2,589.4],hak:3,ok:3,g:['kkeeoo','aeeeo','Beeeeoo'],yz:'İskelenin önü. Gölün son bekçileri!',yzm:'İskelenin önü. Gölün son bekçileri!'}]}};
+   {x:487,al:[484.6,498.6],hak:2,ok:2,g:['eeeeoo','Beeeo'],yz:'Dev bir sürü başı! Kükremeden düşür.',yzm:'Dev bir sürü başı! Işık okunu ona sakla.'},
+   {x:522.6,al:[520.2,535],hak:2,ok:2,g:['kkeeo','aeeoo','beeeeo'],yz:'Kurtlar ve taş erler birlikte geliyor.',yzm:'Kurtlar geliyor. Aragon’un arkasında kal.'},
+   {x:546,al:[543.6,561.4],hak:2,ok:3,g:['eeeeoo','akkeo','eeeeooo'],yz:'Yıkık surun bekçileri.',yzm:'Yıkık surun bekçileri. Okçular çok, kubbeni kur.'},
+   {x:573.6,al:[571.2,589.4],hak:2,ok:3,g:['kkeeoo','aeeeo','Beeeeoo'],yz:'İskelenin önü. Gölün son bekçileri!',yzm:'İskelenin önü. Gölün son bekçileri!'}]}};
 /* oynarken değişen yer parçaları: köprü taşı, kapı, itilen taş. Hepsi YERLER içinde durur, yüksekliği ya da yeri değişir */
 const DEG={};
 for(const n in YOLLAR){const Y=YOLLAR[n];for(const q of Y.yer)YERLER.push(q);
  const d=DEG[n]={kopru:Y.kopru.map(([x])=>[x-.88,x+.88,-99]),kapi:[Y.run.kapi-.45,Y.run.kapi+.45,-99],blok:[Y.blok.x-.78,Y.blok.x+.78,-99]};YERLER.push(...d.kopru,d.kapi,d.blok)}
 const SIN0=[SINIR[0],SINIR[1]];
 export const DIK={uyar:.55,vur:.62,in:1.15},GEL={uyar:1.5,vur:1.6,in:2.7};
+export const ITU=.70;   // taşı iterken aradaki kol boyu
+/* çizim için: taş yürüyor ve Aragon arkasındaysa itme yönü (1, -1), değilse 0. Taşın yerinden çıkar, Meri'nin telefonunda da çalışır */
+export function iten(S,k,dt){if(!S||!S.n)return 0;const h=S.blok-(S.cb??S.blok);S.cb=S.blok;if(Math.abs(h)>1e-4&&Math.abs(h)<.6){S.cy=h>0?1:-1;S.ct=.25}else S.ct=(S.ct||0)-dt;
+ if(!(S.ct>0)||k.d!=='yer')return 0;const x=S.blok-S.cy*.78,u=(x-k.x)*S.cy;if(u<-.1||u>1.1)return 0;k.itX=x;return S.cy}
 export const yeni=(n=0)=>{const Y=YOLLAR[n],S={n,t:0,ad:0,coz:0,hata:0,sira:[],blok:0,kapi:0,kopru:[],it:0,ipT:0};
  if(Y){const L=Y.run.xs.map((_,i)=>i);for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}S.sira=L;S.blok=Y.blok.x;S.kopru=Y.kopru.map(()=>0)}
  uygula(S);return S};
@@ -53,8 +57,11 @@ export function adim(S,a,m,g,dt,olay,{yanik=0,temiz=true}={}){const Y=YOLLAR[S.n
  {const o=S.kapi;S.kapi=sik(o+(S.coz?dt/1.6:-dt));if(S.coz&&o===0)olay('ykapi',{x:Y.run.kapi,y:0})}
  // itilen taş
  {const B=Y.blok,sol=S.blok-.78,sag=S.blok+.78,yerde=a.d==='yer'&&Math.abs(a.y-(DEG[S.n].blok[2]-B.h))<.12;let y=0;
-  if(yerde&&g.yon>0&&a.x>sol-.16&&a.x<sol+.02&&sag<B.sag-.001)y=1;else if(yerde&&g.yon<0&&a.x<sag+.16&&a.x>sag-.02&&sol>B.sol+.001)y=-1;
-  if(y){const d=Math.min(dt*1.35,y>0?B.sag-sag:sol-B.sol);S.blok+=y*d;a.x+=y*d;S.it+=dt;if(S.it>.32){S.it=0;olay('yblok',{x:S.blok,y:a.y})}if(y>0&&S.blok+.78>=B.sag-.001)olay('yblokdur',{x:S.blok,y:a.y})}else S.it=.3}
+  if(yerde&&g.yon>0&&a.x>sol-ITU-.05&&a.x<sol+.02&&sag<B.sag-.001)y=1;else if(yerde&&g.yon<0&&a.x<sag+ITU+.05&&a.x>sag-.02&&sol>B.sol+.001)y=-1;
+  // kol boyu geride durur, önce yere basıp yüklenir, sonra taş yürür
+  if(y){const hx=(y>0?sol:sag)-y*ITU;a.vx=0;a.yon=y;a.x+=sik(hx-a.x,-dt*3,dt*3);if(Math.abs(hx-a.x)>.06)y=0}
+  S.iv=y?Math.min(1,(S.iv||0)+dt*3.5):0;
+  if(y){const d=Math.min(dt*1.35*S.iv,y>0?B.sag-sag:sol-B.sol);S.blok+=y*d;a.x+=y*d;S.it+=dt;if(S.it>.32){S.it=0;olay('yblok',{x:S.blok,y:a.y})}if(y>0&&S.blok+.78>=B.sag-.001)olay('yblokdur',{x:S.blok,y:a.y})}else S.it=.3}
  // dikenler
  if(Y.diken)for(const z of Y.diken){const p=(S.t+z.f)%Y.dper,o=(t0+z.f)%Y.dper;if(o<.02&&p>=.02&&Math.abs(a.x-z.x)<9)olay('ydikenh',{x:z.x,y:0});if(o<DIK.uyar&&p>=DIK.uyar&&Math.abs(a.x-z.x)<11)olay('ydiken',{x:z.x,y:0});
   if(p>DIK.uyar&&p<DIK.in-.25&&Math.abs(a.x-z.x)<z.w/2+.15&&a.y<(z.y||0)+.45&&a.y>(z.y||0)-.6)yarala(a,a.x<z.x?-1:1,olay)}
