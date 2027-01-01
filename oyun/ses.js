@@ -92,7 +92,7 @@ export function parcaCal(ad,hedef,sure=1.5){if(!ac)return;const p=parca(ad);if(h
 function kilit(L=['aragon','meri','savas','kavusma']){for(const ad of L){const p=parca(ad),q=p.a.play();if(q)q.then(()=>{if(p.h<=0)p.a.pause()}).catch(()=>{})}}
 function temaGec(ad){if(tema===ad)return;if(tema)parcaCal(tema,0,3);parcaCal('savas',0,2);tema=ad;const p=parca(ad);if(ad==='kavusma')try{p.a.currentTime=0}catch{}parcaCal(ad,ad==='kavusma'?.62:SH?0:.5,3);if(mz)mz.sv=0}
 export function muzik(rol){if(!ac)return;if(!mz)mz={v:0,yak:0,sv:0};temaGec(rol==='meri'?'meri':'aragon')}
-export const ruh=(savas,yakin,dt)=>{if(mz){if(SH&&SH!=='tunel'){mz.v=0;mz.yak=yakin;return}mz.v+=((savas?1:0)-mz.v)*Math.min(1,dt*(savas?.35:.8));mz.yak=yakin;if(tema&&tema!=='kavusma'){const h=mz.v>.04?Math.round(mz.v*10)/10:0;if(h!==mz.sv){mz.sv=h;parcaCal('savas',h*.7,.6);if(SH)donguCal(SH,DG[SH][1]-.22*h,.6);else parcaCal(tema,.5-.22*h,.6)}}}};
+export const ruh=(savas,yakin,dt)=>{if(mz){if(SH&&!YOLP[SH]){mz.v=0;mz.yak=yakin;return}mz.v+=((savas?1:0)-mz.v)*Math.min(1,dt*(savas?.35:.8));mz.yak=yakin;if(tema&&tema!=='kavusma'){const h=mz.v>.04?Math.round(mz.v*10)/10:0;if(h!==mz.sv){mz.sv=h;parcaCal('savas',h*.7,.6);if(SH)donguCal(SH,DG[SH][1]*(1-.44*h),.6);else parcaCal(tema,.5-.22*h,.6)}}}};
 
 Object.assign(CAL,{kalkanvur(){for(const f of[310,466,720])o(f,f*.95,.34,.13,'triangle');n(1500,500,.10,.34,1.2);o(110,60,.14,.3)},kalkandus(){for(const[f,g]of[[240,0],[360,.05],[190,.16],[280,.24]])o(f,f*.8,.3,.16,'triangle',g);for(let i=0;i<6;i++)n(1700-i*180,400,.12,.26,1.6,'bandpass',i*.06)},kaldon(){n(260,140,.22,.14,1.2)},
  boru(){n(300,900,.8,.12,1.4);o(92,98,.9,.05,'sawtooth')},borucal(){for(const[f,g,q,u]of[[147,0,.20,.55],[220,.02,.13,.5],[147,.5,.14,.14],[196,.62,.24,1.1],[294,.64,.13,1.05],[98,.6,.16,1.1]])o(f,f*1.012,u,q,'sawtooth',g);n(700,1000,1.5,.10,2.4)},
@@ -122,10 +122,12 @@ export function anlatiCal(ad,bitti){const y=AN[ad];if(!ac)return 0;if(!y||y.yok)
 export function anlatiKis(sn=.15){if(!an)return;const{s,g}=an,t=ac.currentTime;an=null;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sn);try{s.stop(t+sn+.02)}catch{}muzKis(0)}
 export const anlatiSuruyor=()=>!!an&&ac.state==='running';
 /* menüdeki rivayetin müziği: parçalar aynı yükseklikte duyulsun diye her birinin düzeyi ayrı */
-const RM={rivayet:.85,aragon:.93,meri:.89,rivayet_nefes:.72,savas:.78,kavusma:1.2};let rm='';
-export function rivMuzik(ad){if(!ac||ad===rm)return;if(!rm&&ad)kilit(['rivayet','rivayet_nefes']);if(rm)parcaCal(rm,0,2.2);rm=ad;const k=PR.kavusma;if(k)k.a.loop=ad==='kavusma';if(ad)parcaCal(ad,RM[ad]||.85,1.8)}
+const RD={bekci:.89,canavar:.87,tunel:1.3},RM={rivayet:.85,aragon:.93,meri:.89,rivayet_nefes:.72,savas:.78,kavusma:1.2};let rm='';
+export function rivMuzik(ad){if(!ac||ad===rm)return;if(!rm&&ad)kilit(['rivayet','rivayet_nefes']);if(rm)RD[rm]?donguCal(rm,0,2.2):parcaCal(rm,0,2.2);rm=ad;const k=PR.kavusma;if(k)k.a.loop=ad==='kavusma';if(RD[ad])donguCal(ad,RD[ad],1.8);else if(ad)parcaCal(ad,RM[ad]||.85,1.8)}
 /* döngü: [gerçek uzunluk (44100 örnek), düzey, dosya sonundaki boşluk]. Tarayıcı MP3 başındaki boşluğu kırpmış da olabilir, kırpmamış da: çözülen uzunluktan anlaşılır */
-const DG={canavar:[1588230,.6,425],bekci:[1881362,.6,1053],tunel:[1543222,.5,505]},DN={};let SH='';
+const DG={canavar:[1588230,.75,425],bekci:[1881362,.75,1053],tunel:[1543222,.95,505],avlu:[1924218,.8,821],kiyi:[1512000,.85,623]},DN={};let SH='';
+/* yol parçaları karakter ezgisinin yerini tutar, dövüşte kısılır ve davul katmanı üstlerine girer; ötekiler (avlu dövüşü, patronlar) tek başına çalar */
+const YOLP={tunel:1,kiyi:1};
 function donguAl(ad){if(!ac)return;const d=DN[ad]||(DN[ad]={h:0,yer:0});if(d.b||d.ist)return;d.ist=1;for(const k in DN)if(k!==ad&&DN[k].h<=0&&!DN[k].s)DN[k].b=null;
  coz(ad).then(b=>{const[n,,son]=DG[ad];d.b=b;d.n=n/44100;d.bas=Math.max(0,b.duration-d.n-son/44100);if(b.duration-d.n<.003)d.bas=0;dikis(b,d);d.ist=0;if(d.h>0)donguCal(ad,d.h,2)}).catch(()=>{d.ist=0;d.son=ac.currentTime})}
 /* dikiş: parçanın son 15 ms'i başıyla karışır, döngü başın bu kısmını atlayarak döner. MP3 sıkıştırması uçlarda sıçrama bırakıyor, yoksa çıt duyulur */
@@ -134,8 +136,8 @@ const donguYer=d=>{const y=d.yer+ac.currentTime-d.t0;return y<d.n?y:DK+(y-DK)%(d
 function donguCal(ad,h,sure){const d=DN[ad]||(DN[ad]={h:0,yer:0});d.h=h;if(!d.b){if(h>0)donguAl(ad);return}const t=ac.currentTime;if(h>0&&!d.s){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=d.b;s.loop=true;s.loopStart=d.b0;s.loopEnd=d.b1;g.gain.value=0;s.connect(g).connect(mbus());s.start(0,d.bas+d.yer);Object.assign(d,{s,g,t0:t})}
  if(!d.s)return;const v=d.g.gain;v.cancelScheduledValues(t);v.setValueAtTime(v.value,t);v.linearRampToValueAtTime(Math.max(0,h),t+sure);if(h<=0)setTimeout(()=>{if(d.h>0||!d.s)return;d.yer=donguYer(d);try{d.s.stop()}catch{}d.s=null},sure*1000+250)}
 /* sahnenin ana müziği: '' karakter teması, tunel, bekci, canavar. Patron çalarken tema ve savaş davulu susar. hazir: sırası yaklaşan parça */
-export function sahneMuzik(ad,hazir){if(!ac||!mz)return;if(hazir&&!(DN[hazir]&&DN[hazir].son>ac.currentTime-5))donguAl(hazir);if(ad===SH)return;const e=SH;SH=ad;if(e)donguCal(e,0,e==='tunel'?1.5:3);
- if(ad){donguCal(ad,DG[ad][1],2);if(tema)parcaCal(tema,0,2);if(ad!=='tunel'){mz.v=0;parcaCal('savas',0,2)}}else if(tema&&tema!=='kavusma')parcaCal(tema,.5,3);mz.sv=mz.v>.04?-1:0}
+export function sahneMuzik(ad,hazir){if(!ac||!mz)return;if(hazir&&!(DN[hazir]&&DN[hazir].son>ac.currentTime-5))donguAl(hazir);if(ad===SH)return;const e=SH;SH=ad;if(e)donguCal(e,0,YOLP[e]?1.5:3);
+ if(ad){donguCal(ad,DG[ad][1],ad==='avlu'?1:2);if(tema)parcaCal(tema,0,ad==='avlu'?1.2:2);if(!YOLP[ad]){mz.v=0;parcaCal('savas',0,2)}}else if(tema&&tema!=='kavusma')parcaCal(tema,.5,3);mz.sv=mz.v>.04?-1:0}
 /* iPhone arka plandan dönünce ilk istekte açmayabilir: biraz sonra bir kez daha */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{if(ac&&!durdu&&!document.hidden&&ac.state!=='running'){const q=ac.resume();if(q)q.catch(()=>{})}},350)});
 /* deneme: döngü noktasının iki yanından birer saniye */

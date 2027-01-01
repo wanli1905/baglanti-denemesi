@@ -4,6 +4,7 @@
    Bölüm arası: araOyna(n) o aranın satırlarını oynatır (ARA), oyunun ezgisi altında sürer.
    Menüdeki Rivayet: bütün hikâye (KISA, 47 satır, yaklaşık 11 dakika), müzik satırın muzik alanına göre değişir, kalınan yer hatırlanır.
    Yazı en çok iki satırlık altyazılara bölünür (rivayet.js alt, arac/altyazi.py), her biri kayıtta okunduğu anda gelir.
+   Altı gravür canlıdır (rivayet.js CANLI, resim/canli): video anlatımın anına bağlı yürür. Ötekilerde su, kor, kar, toz ve alev ışığı oynar (EFEKT).
    Kayıt satırdan 0,4 sn, filmin ilk satırında geçişle birlikte 1,3 sn sonra başlar; geç yüklenirse satır onu bekler, yüklenemezse yazı tek başına akar. Oyun duraklayınca ya da telefon arka plana geçince satırın saati de durur. */
 import {Film} from './film.js';
 import {ACILIS, ARA, KISA} from './rivayet.js';
@@ -20,9 +21,11 @@ const gecikti = ms => { kayip += ms; uza && uza(Math.round(kayip)) };
 function satir(n) {
   if (!oyn) return; clearTimeout(gecis); gecis = 0; if (n >= L.length) { if (tam) koy(YER, null); kapat(true); return }
   sira = n; const q = L[n]; sure = sureMs(q); gec = ilkSatir ? -GIR : 0; ek = 0; alt = -1; sbas = BAS; ilkSatir = false; soz = anlatiAcik() && q.ses ? 0 : 2; q.s = sure / 1000 + 1.2;
+  /* canlı sahne anlatımla yürür: kayıt beklenirken durur, geç başladıysa o kadar geriden gelir; anlatım kapalıyken yazının hızına uyar */
+  if (q.canli) { q.hiz = () => anlatiAcik() && q.sn ? 1 : q.sn * 1000 / sure; q.an = () => (gec - (soz === 0 ? Math.max(0, gec - BAS) : sbas - BAS)) / 1000 * q.hiz(); q.bek = () => soz === 0 && gec >= BAS }
   film.goster(q, n === 0 || tam && !$('acM').textContent).catch(() => {}); $('acM').classList.add('gizli');
   if (muz) rivMuzik(q.muzik); if (tam) { koy(YER, n); $('acBas').hidden = n === 0 }
-  for (const k of [1, 2]) if (L[n + k]) film.onYukle(L[n + k].r);
+  for (const k of [1, 2]) if (L[n + k]) film.onYukle(L[n + k].r, L[n + k].canli);
   if (soz === 0) anlatiYukle(L.slice(n, n + 3).map(s => s.ses))
 }
 function tik() {
@@ -42,7 +45,7 @@ function tik() {
 }
 function kare() { if (!oyn && !kapaniyor) return; if (kapaniyor || !durak()) film.kare(); requestAnimationFrame(kare) }
 /* dokunuş: çalan kayıt 0,15 sn'de kısılır, sonra sıradaki satır gelir */
-function ileri() { if (!oyn || gecis) return; if (soz === 1) { anlatiKis(.15); soz = 2; gecis = setTimeout(() => satir(sira + 1), 150) } else satir(sira + 1) }
+function ileri() { if (!oyn || gecis) return; film.izin(); if (soz === 1) { anlatiKis(.15); soz = 2; gecis = setTimeout(() => satir(sira + 1), 150) } else satir(sira + 1) }
 async function ekran(v) { try { if (v && !uyan) { uyan = await navigator.wakeLock.request('screen'); uyan.addEventListener('release', () => { uyan = null }); if (!oyn) uyan.release() } else if (!v && uyan) uyan.release() } catch {} }
 function kapat() {
   if (!oyn) return; oyn = false; clearInterval(saat); clearTimeout(gecis); gecis = 0; anlatiKis(.15); ekran(false); if (muz) { rivMuzik(''); koy(ANH, '1') }
@@ -51,7 +54,7 @@ function kapat() {
   const b = bit; bit = uza = null; b && b()
 }
 function oynat(liste, bitince, { muzikli = false, butun = false, uzadi = null } = {}) {
-  if (oyn) return; sesAc(); film = film || Film($('acT'), 'resim/rivayet/', .8, { perde: '../gecis.webp', genis: true }); L = liste; bit = bitince; uza = uzadi; muz = muzikli; tam = butun; oyn = true; sira = -1; no++; kayip = duruk = 0;
+  if (oyn) return; sesAc(); film = film || Film($('acT'), 'resim/rivayet/', .8, { perde: '../gecis.webp', genis: true, canli: '../canli/' }); film.izin(); L = liste; bit = bitince; uza = uzadi; muz = muzikli; tam = butun; oyn = true; sira = -1; no++; kayip = duruk = 0;
   const e = $('acilis'), B = document.body.classList; kapaniyor = false; ilkSatir = true; film.sil(); film.ac(950, 150); $('acM').textContent = ''; $('acBas').hidden = true; e.classList.remove('kapan'); e.classList.toggle('duz', !film.gl); e.hidden = false; void e.offsetWidth; e.classList.add('ac'); B.remove('filmcik'); B.add('filmde'); filmSes('filmgir'); ekran(true);
   onc = performance.now(); clearInterval(saat); saat = setInterval(tik, 50); requestAnimationFrame(kare); const y = butun ? +al(YER) | 0 : 0; satir(y > 0 && y < L.length ? y : 0)
 }
@@ -61,6 +64,8 @@ export const araOyna = (n, bitince, uzadi) => { if (!ARA[n] || oyn) { bitince &&
 /* bekleme payı: öteki telefonda anlatım açık ya da kapalı olabilir, uzun olanı sayılır */
 export const araSure = n => (ARA[n] || []).reduce((t, q) => t + Math.max((q.sn || 0) * 1000, yaziMs(q)), 0);
 export const araKapat = () => kapat();
+/* deneme: ekrandaki canlı sahnenin durumu */
+export const filmCanli = () => film && film.canli;
 /* film bütün ekranı kapladı mı: oyun bu sırada arkada boşuna çizilmez */
 export const filmOrter = () => oyn && !!film && film.gl && film.acik && !film.gecis;
 export function acilisKur() {
