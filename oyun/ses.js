@@ -65,7 +65,7 @@ export function sesAc(){const ilk=!ac;sesAc0();if(ilk&&ac){ornYukle();kilit()}}
 /* dövüş sesleri: harman takımı (çeliğin keskin ucu, yumuşağın dolgun gövdesi). Yüklenene dek kodla üretilen ses çalar */
 const ORN={},HAM={},DV='dovus/',HR='harman/';
 /* olay → kayıt. dovus: kullanıcının seçtikleri; harman: önceki takımdan kalanlar */
-const YO='yol/',ESLE={ydiken:[YO+'diken'],ysu:[YO+'su'],ykapi:[YO+'kapi'],yrun:[YO+'run'],yblok:[YO+'blok'],devdog:[YO+'dev'],_tunel:[YO+'tunel'],_kiyi:[YO+'kiyi'],savur:[DV+'savur'],dsavur:[DV+'savur'],savurb:[DV+'savur'],ersavur:[DV+'savur'],isabet:[DV+'isabet'],agirisabet:[HR+'agir1',HR+'agir2'],oldu:[HR+'oldu'],kalkan:[DV+'kalkan'],tamzaman:[DV+'tam'],yara:[HR+'yara'],
+const YO='yol/',ESLE={filmgir:['film/gir'],filmcik:['film/cik'],ydiken:[YO+'diken'],ysu:[YO+'su'],ykapi:[YO+'kapi'],yrun:[YO+'run'],yblok:[YO+'blok'],devdog:[YO+'dev'],_tunel:[YO+'tunel'],_kiyi:[YO+'kiyi'],savur:[DV+'savur'],dsavur:[DV+'savur'],savurb:[DV+'savur'],ersavur:[DV+'savur'],isabet:[DV+'isabet'],agirisabet:[HR+'agir1',HR+'agir2'],oldu:[HR+'oldu'],kalkan:[DV+'kalkan'],tamzaman:[DV+'tam'],yara:[HR+'yara'],
  adim:[HR+'adim1',HR+'adim2',HR+'adim3',HR+'adim4'],okat:[HR+'ok'],okisabet:[HR+'okisabet'],okdeg:[HR+'okisabet'],isikok:[DV+'isikok'],isikisabet:[DV+'isikisabet'],badim:[DV+'badim'],bvur:[DV+'yumruk'],kgordu:[DV+'kurt'],katil:[DV+'kurt2'],ckukre:[DV+'canavar']};
 /* düzey (kayıtlar aynı yüksekliğe getirildi; burada birbirine göre ayarlanır) ve perde */
 const GUC={ydiken:.7,ysu:.8,ykapi:.9,yrun:.6,yblok:.5,devdog:.9,adim:.45,savur:.5,dsavur:.34,savurb:.66,ersavur:.26,isabet:.95,agirisabet:.9,oldu:.9,kalkan:.8,tamzaman:.95,yara:.8,okat:.7,okisabet:.8,okdeg:.8,isikok:.72,isikisabet:.85,badim:.55,bvur:1.15,kgordu:.55,katil:.5,ckukre:1.2};
@@ -141,3 +141,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* deneme: döngü noktasının iki yanından birer saniye */
 export const donguDik=async ad=>{const d=DN[ad],r=d.b.sampleRate,O=new OfflineAudioContext(1,r*2,r),q=O.createBufferSource();q.buffer=d.b;q.loop=true;q.loopStart=d.b0;q.loopEnd=d.b1;q.connect(O.destination);q.start(0,d.b1-1);return(await O.startRendering()).getChannelData(0)};
 export const sesDurum=()=>({hal:ac?ac.state:'',an:an?an.ad:'',anYuk:Object.keys(AN).filter(k=>AN[k].b),kis:MB?MB.gain.value:1,tema,sahne:SH,rm,sv:mz?mz.sv:0,parca:Object.fromEntries(Object.entries(PR).map(([k,p])=>[k,[+p.g.gain.value.toFixed(3),!p.a.paused]])),dongu:Object.fromEntries(Object.entries(DN).map(([k,d])=>[k,{v:d.s?+d.g.gain.value.toFixed(3):0,cal:!!d.s,yer:d.s?donguYer(d):d.yer,bas:d.bas,n:d.n}]))});
+/* film geçişinin sesi: kayıt henüz çözülmediyse 0,6 sn'ye kadar beklenir, sonra vazgeçilir */
+export function filmSes(a,k=12){if(!ac)return;if(ac.state==='running'&&ORN[ESLE[a][0]]){ornCal(a);return}if(k>0)setTimeout(()=>filmSes(a,k-1),50)}

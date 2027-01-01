@@ -2,7 +2,7 @@ import * as THREE from 'three';import {Canli} from './canli.js';let canli;
 import {Baski,U} from './gravur.js';import {yukle,M,Sahne,Sacilma,Iz,Leke} from './sahne.js';
 import {hazirla,Aragon,Asker,Meri,ayar} from './beden.js';import {Kurt} from './kurt.js';import {Bekci} from './bekci.js';import * as BK from './bekcikural.js';import {Bulmaca,isaret} from './bulmaca.js';import {Golge,Etki} from './etki.js';import * as D from './kural.js';import {Ag,varMi,kodTemiz} from './ag.js';import * as ES from './es.js';import {Oklar,Yay,Kubbe} from './yay.js';import * as CK from './canavarkural.js';import {Canavar} from './canavar.js';import {Gol} from './gol.js';import {Hale} from './isiksal.js';import * as SR from './suru.js';import {SuruCiz} from './suruciz.js';
 import * as YK from './yolkural.js';import {YolCiz} from './yol.js';
-import {sesAc,sesKis,sesDur,sesDurdu,cal,muzik,ruh,ortam,sahneMuzik,sesDurum,donguDik} from './ses.js';import {acilisKur,araOyna,araSure,araKapat} from './acilis.js';
+import {sesAc,sesKis,sesDur,sesDurdu,cal,muzik,ruh,ortam,sahneMuzik,sesDurum,donguDik} from './ses.js';import {acilisKur,araOyna,araSure,araKapat,filmOrter} from './acilis.js';
 const $=i=>document.getElementById(i),sik=(v,a=0,b=1)=>v<a?a:v>b?b:v,yum=u=>{u=sik(u);return u*u*(3-2*u)},ic=(a,b,t)=>a+(b-a)*t;
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.outputColorSpace=THREE.LinearSRGBColorSpace;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const kam=new THREE.PerspectiveCamera(30,2,.5,190),B=new Baski(R);
@@ -571,7 +571,7 @@ function dongu(n){requestAnimationFrame(dongu);kareAt(n)}
 function kareAt(n,cizim=true){let ham=(n-onc)/1000;onc=n;if(ham<=0||document.hidden)return;const h2=ham;ham=Math.min(.05,ham);
  if(o.oyunda&&!o.dur&&++kare>60&&h2<.25){yuk+=h2;if(++yn>=60){const or=yuk/yn;yuk=yn=0;if(or>.026&&tavan>1){tavan=Math.max(1,Math.min(devicePixelRatio||1,tavan)-.3);ayar.az=Math.min(2,ayar.az+1);if(tavan<1.35&&S.gun.shadow.mapSize.x>1024){S.gun.shadow.mapSize.set(1024,1024);S.gun.shadow.map?.dispose();S.gun.shadow.map=null}boyut()}}}
  if(o.rol)kopBak();if(o.dur||o.kop)return;let sd=o.oyunda?ham*hizi/2:ham;if(o.yavas>0){o.yavas-=ham*2.6;sd*=.55}else if(o.oyunda&&o.sine>0){o.sine-=ham*2;sd*=.6}
- if(o.oyunda&&M2()){dunyaAc();let k=ham*hizi/2;while(k>1e-6){const q=Math.min(k,1/60);adimM(q);k-=q}sd=ham*hizi/2}else if(o.oyunda){let k=sd;while(k>1e-6){const q=Math.min(k,1/60);adim(q);k-=q}}else o.t+=ham;if(cizim)ciz(Math.max(sd,.0002),ham);if(o.rol&&o.oyunda)gonder(n)}
+ if(o.oyunda&&M2()){dunyaAc();let k=ham*hizi/2;while(k>1e-6){const q=Math.min(k,1/60);adimM(q);k-=q}sd=ham*hizi/2}else if(o.oyunda){let k=sd;while(k>1e-6){const q=Math.min(k,1/60);adim(q);k-=q}}else o.t+=ham;if(cizim&&!filmOrter())ciz(Math.max(sd,.0002),ham);if(o.rol&&o.oyunda)gonder(n)}
 /* ---- menü ---- */
 function canliKur(){canli=new Canli(S,{at:(...q)=>sac.at(...q)})}
 function basla(){if(o.rol==='aragon')tur=(tur+1)%1e6;joyBirak();sesAc();muzik(o.rol);if(o.ara){o.ara=0;clearTimeout(AR.z);araKapat()}kur();o.oyunda=true;o.dur=false;$('giris').hidden=$('sonuc').hidden=$('molaE').hidden=true;$('tuslar').hidden=$('hud').hidden=false;kd.parla=0;yazi('Rivayet odur ki savaş bitti, kale o gece iki kişiyi bekliyordu.',4.2);setTimeout(()=>{if(o.oyunda&&K.a.x<6)birKez('yu','Sağa yürü. Meri’nin ışığı seninle.',3.2)},11000);if(!sessizB)baslaYolla()}

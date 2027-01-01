@@ -28,13 +28,27 @@ void main(){
  c*=1.-dot(g,g)*vin;c+=flas*vec3(.92,.94,1.)*(.55+.45*L);
  c+=(h(gl_FragCoord.xy*.71+floor(t*14.)*3.1)-.5)*.07;
  c*=1.-siyah;o=vec4(clamp(c,0.,1.),1.)*a;}`;
+/* geçiş perdesi (sinemadaki duman maskesi): oyun görüntüsü kenardan içe yanarak filme açılır, çıkışta ortadan dışa oyuna açılır.
+   kat 0 filmin saydamlığını keser, kat 1 kor ışığını ve önden giden dumanı basar. M: resim/gecis.webp, tonu eşit dağıtılmış duman */
+const PS = `#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D M;uniform float p,yon,kat,t;uniform vec2 res;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){
+ float A=res.x/res.y;vec2 q=(v-.5)*vec2(1.,1.7778/A)*.94+.5,c=(v-.5)*vec2(A,1.);q.y=1.-q.y+t*.018*yon;
+ float m=texture(M,q).r,r=clamp(length(c)/length(vec2(A,1.)*.5),0.,1.),e=yon>0.?.56*m+.44*(1.-r):.52*m+.48*r,P=p*1.24-.12,d=P-e;
+ float ac=smoothstep(.0,.085,d),a=yon>0.?ac:1.-ac;
+ if(kat<.5){o=vec4(0.,0.,0.,a);return;}
+ float uc=smoothstep(.0,.07,p)*smoothstep(1.,.90,p),kor=exp(-pow((d-.025)/.055,2.)),ince=exp(-pow((d-.012)/.016,2.)),is=yon>0.?1.-ac:ac,dum=smoothstep(-.30,-.01,d)*(1.-smoothstep(.0,.10,d))*.62;
+ vec2 g=vec2(c.x,c.y-t*.20*(.6+.4*sin(c.x*9.)))*26.,i=floor(g),f=fract(g)-.5;float k=h(i),kiv=step(.90,k)*smoothstep(.16*fract(k*57.),.0,length(f-vec2(h(i+3.1),h(i+7.7))*.6+.3))*smoothstep(-.02,.05,d)*smoothstep(.30,.08,d);
+ vec3 s=vec3(.85,.26,.05)*kor*.75+vec3(1.,.72,.34)*ince+vec3(1.,.66,.28)*kiv;float al=clamp(max(dum*(yon>0.?1.:.55),max(kor*.55,max(ince,kiv))),0.,1.);
+ o=vec4(min(s+vec3(.05,.03,.02)*dum,vec3(al)),al)*uc;}`;
 const KAGIT = [.925, .845, .665], KOYU = [.105, .062, .032];
 const yu = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
 /* renk: 0 = eski sepya levha, 0..1 = gravürün kendi rengi ne kadar kalsın (yeni, hafif renkli gravürler için .8) */
-export function Film(tv, kok = 'img/', renk = 0) {
-  let gl = null; try { gl = tv.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: !!window._elle }) } catch (e) { }
+export function Film(tv, kok = 'img/', renk = 0, { perde: pdk = '', genis = false } = {}) {
+  let gl = null; try { gl = tv.getContext('webgl2', { alpha: !!pdk, antialias: false, preserveDrawingBuffer: !!window._elle }) } catch (e) { }
   const RS = {}, DK = {}, al = y => RS[y] || (RS[y] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = kok + y }));
-  let simdi = null, once = null, p, U = {}, x2 = null;
+  let simdi = null, once = null, p, U = {}, x2 = null, pp, PU = {}, pd = null, per = null;   // per: süren geçiş {t0, bas, sure, yon}
   if (gl) {
     try {
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x }; p = gl.createProgram();
@@ -42,6 +56,12 @@ export function Film(tv, kok = 'img/', renk = 0) {
       const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < nu; i++) { const a = gl.getActiveUniform(p, i); U[a.name] = gl.getUniformLocation(p, a.name) }
     } catch (e) { console.warn('film', e); gl = null }
   }
+  if (gl && pdk) try {
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x }; pp = gl.createProgram();
+    gl.attachShader(pp, sh(gl.VERTEX_SHADER, '#version 300 es\nout vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}')); gl.attachShader(pp, sh(gl.FRAGMENT_SHADER, PS)); gl.linkProgram(pp); if (!gl.getProgramParameter(pp, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pp));
+    for (const n of ['M', 'p', 'yon', 'kat', 't', 'res']) PU[n] = gl.getUniformLocation(pp, n);
+    al(pdk).then(g => { pd = doku(g, false) }).catch(() => {})
+  } catch (e) { console.warn('perde', e); pp = null }
   if (!gl) x2 = tv.getContext('2d');
   const doku = (g, mip) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return x };
   /* bir levhayı (ve derinliğini) hazırla; aynı anda en çok 6 levha bellekte tutulur */
@@ -53,7 +73,7 @@ export function Film(tv, kok = 'img/', renk = 0) {
   }
   const onYukle = r => { al(r + '.webp').catch(() => { }); if (gl) al(r + '-d.webp').catch(() => { }) };
   function boyut() { const k = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(Math.min(tv.clientWidth * k, 1680))), h = Math.max(2, Math.round(w * tv.clientHeight / Math.max(1, tv.clientWidth))); if (tv.width !== w || tv.height !== h) { tv.width = w; tv.height = h } }
-  function pencere(q, y, R) { const A = tv.width / tv.height, T = Math.min(1.15, y / q.s), e = T < 1 ? T * T * (3 - 2 * T) * .45 + T * .55 : T, L = (a, b) => a + (b - a) * e; let en = L(q.a[2], q.b[2]), by = en * R.o / A; if (by > .985) { en *= .985 / by; by = .985 } const kis = (c, g) => g >= 1 ? .5 : Math.min(1 - g / 2, Math.max(g / 2, c)); return [kis(L(q.a[0], q.b[0]), en), kis(L(q.a[1], q.b[1]), by), en, by, e, T] }
+  function pencere(q, y, R) { const A = tv.width / tv.height, T = Math.min(1.15, y / q.s), e = T < 1 ? T * T * (3 - 2 * T) * .45 + T * .55 : T, L = (a, b) => a + (b - a) * e; /* geniş ekranda (oyun) levha bütün enine yakın durur, baş kesilmesin diye dikey orta satırın gd değerinden gelir */ const gd = genis && q.gd || [q.a[1], q.b[1]], pay = genis ? .02 : 0, ga = genis && q.gx || [q.a[0], q.b[0]]; let en = L(q.a[2], q.b[2]); if (genis) en = Math.min(.95, .95 - (.95 - en) * .55); let by = en * R.o / A; if (by > .985) { en *= .985 / by; by = .985 } const kis = (c, g) => g >= 1 ? .5 : Math.min(1 - g / 2 - Math.min(pay, (1 - g) / 2), Math.max(g / 2 + Math.min(pay, (1 - g) / 2), c)); return [kis(L(...ga), en), kis(L(...gd), by), en, by, e, T] }
   function plan(c, t, sisli) {
     const q = c.q, R = DK[q.r]; if (!R) return false; const y = (t - c.t0) / 1000, [kx, ky, en, by, e, T] = pencere(q, y, R);
     if (!gl) { const g = R.g, W = g.naturalWidth, H = g.naturalHeight; x2.globalAlpha = sisli ? yu(0, 1.4, y) : 1; x2.filter = renk ? 'none' : 'sepia(.55) contrast(1.05)'; x2.drawImage(g, (kx - en / 2) * W, (ky - by / 2) * H, en * W, by * H, 0, 0, tv.width, tv.height); x2.filter = 'none'; x2.globalAlpha = 1; return true }
@@ -61,17 +81,27 @@ export function Film(tv, kok = 'img/', renk = 0) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.x); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.d); gl.uniform1i(U.R, 0); gl.uniform1i(U.D, 1); gl.activeTexture(gl.TEXTURE0);
     u1('kam', kx, ky, en, by); u1('par', pr[0] * f, pr[1] * f, pr[2] * f); u1('odak', od[0] + (od[1] - od[0]) * yu(.15, .75, T), od[2]); u1('res', tv.width, tv.height); u1('t', y + 3 + (q.tk || 0)); u1('bel', sisli ? yu(0, 1, y / 2.1) * .999 + (y > 2.1 ? 1 : 0) : 1); u1('siyah', c.kara ? 1 - yu(.1, 1.2, y) : 0); u1('flas', si * .55); u1('vin', renk ? .75 : 1.15); u1('renk', renk); u1('sars', q.sars ? 1 : 0); u1('ton', ...(q.ton || KAGIT)); u1('golge', ...KOYU); u1('kagitR', ...KAGIT); u1('isik', is[0], is[1], is[2], is[3] * yu(.2, 2.2, y)); u1('prt', ...(q.prt || [0, 0])); gl.drawArrays(gl.TRIANGLES, 0, 3); return true
   }
+  function perdeCiz(t) {
+    if (!per || !per.bas || !pp || !pd) { if (per && per.bas && t - per.bas > per.sure && per.yon > 0) per = null; return }
+    const u = Math.min(1, (t - per.bas) / per.sure); if (u >= 1 && per.yon > 0) { per = null; return }
+    gl.useProgram(pp); gl.enable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pd); gl.uniform1i(PU.M, 0); gl.uniform1f(PU.p, per.yon > 0 ? u * u * (3 - 2 * u) * .5 + u * .5 : 1 - (1 - u) ** 1.7); gl.uniform1f(PU.yon, per.yon); gl.uniform1f(PU.t, (t - per.bas) / 1000); gl.uniform2f(PU.res, tv.width, tv.height);
+    gl.uniform1f(PU.kat, 0); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.uniform1f(PU.kat, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
   return {
     gl: !!gl, onYukle,
     /* yeni plan: aynı levha sürüyorsa kesintisiz devam eder, değilse sisin içinden açılır */
-    async goster(q, ilk) { await hazirla(q.r); const t = performance.now(); if (simdi && simdi.q.r === q.r && !ilk) { simdi = { q, t0: t, sissiz: true }; return } once = ilk ? null : simdi; simdi = { q, t0: t, kara: !!ilk } },
+    async goster(q, ilk) { await hazirla(q.r); const t = performance.now(); if (simdi && simdi.q.r === q.r && !ilk) { simdi = { q, t0: t, sissiz: true }; return } once = ilk ? null : simdi; simdi = { q, t0: t, kara: !!ilk && !(per && per.yon > 0 && !per.bas) } },
+    /* geçişler: ac = oyundan filme (ilk levha hazır olunca başlar, en çok 1,3 sn bekler), kapa = filmden oyuna */
+    ac(ms, gec = 0) { per = { t0: performance.now() + gec, bas: 0, sure: ms, yon: 1 } }, kapa(ms) { const t = performance.now(); per = { t0: t, bas: t, sure: ms, yon: -1 } }, get gecis() { return per ? per.yon : 0 }, get acik() { return !!simdi },
     /* duraklama: kamera ve sis kaldığı yerden sürsün diye başlangıç anları ms kadar ileri alınır */
-    kay(ms) { for (const c of [simdi, once]) if (c) c.t0 += ms },
-    sil() { simdi = once = null },
+    kay(ms) { for (const c of [simdi, once]) if (c) c.t0 += ms; if (per) { per.t0 += ms; if (per.bas) per.bas += ms } },
+    sil() { simdi = once = per = null },
     kare(t = performance.now()) {
-      boyut(); if (!simdi) return; if (!gl) { if (once && t - simdi.t0 < 1400) plan(once, t, false); plan(simdi, t, !!once && !simdi.sissiz); return }
+      boyut(); if (per && per.yon > 0 && !per.bas && t >= per.t0 && (simdi && (pd || !pp) || t > per.t0 + 1300)) per.bas = t;
+      if (gl && per && per.yon > 0 && !per.bas) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return }
+      if (!simdi) { if (gl && pp) { gl.viewport(0, 0, tv.width, tv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); perdeCiz(t) } return } if (!gl) { if (once && t - simdi.t0 < 1400) plan(once, t, false); plan(simdi, t, !!once && !simdi.sissiz); return }
       gl.useProgram(p); gl.viewport(0, 0, tv.width, tv.height); gl.clearColor(...(simdi.kara ? [0, 0, 0] : KAGIT.map(a => a * .9)), 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const gecis = once && !simdi.sissiz && t - simdi.t0 < 2100; if (gecis) plan(once, t, false); plan(simdi, t, !!once && !simdi.sissiz && !simdi.kara)
+      const gecis = once && !simdi.sissiz && t - simdi.t0 < 2100; if (gecis) plan(once, t, false); plan(simdi, t, !!once && !simdi.sissiz && !simdi.kara); perdeCiz(t)
     }
   }
 }
