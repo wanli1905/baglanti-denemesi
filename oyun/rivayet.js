@@ -85,4 +85,4 @@ export const KISA = Object.values(S);
 /* Açılış: göl ve ilk iki cümle */
 export const ACILIS = sec('1-1');
 /* Bölüm araları: 1 tünele girerken (Aragon ve babası), 2 taş bekçi yıkılınca (Meri, ilk bakış), 3 canavar gömülünce (yıllar, savaş, ışık) */
-export const ARA = { 1: sec('3-1', '3-2', '3-3'), 2: sec('4-1', '4-3', '5-2', '5-3'), 3: sec('6-1', '6-2', '9-1', '9-2', '9-3', '9-5') };
+export const ARA = { 1: sec('3-1', '3-2', '3-3'), 2: sec('4-1', '4-3', '5-2', '5-3'), 3: sec('6-1', '6-2', '9-1', '9-2', '9-3', '9-5'), 4: sec('11-1'), 5: sec('13-3') };

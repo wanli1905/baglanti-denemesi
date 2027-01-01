@@ -51,6 +51,10 @@ void main(){
 const KAGIT = [.925, .845, .665], KOYU = [.105, .062, .032];
 const yu = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
 /* renk: 0 = eski sepya levha, 0..1 = gravürün kendi rengi ne kadar kalsın (yeni, hafif renkli gravürler için .8) */
+/* canlı sahnenin dosyası; sahnesi gelmeden de istenebilir (acilis.js araHazir), ilk kullanan alıp götürür */
+const ONDEN = {};
+export const videoOnden = y => { if (!ONDEN[y]) { ONDEN[y] = fetch(y).then(c => c.ok ? c.blob() : Promise.reject()); ONDEN[y].catch(() => { delete ONDEN[y] }) } };
+const videoAl = y => { videoOnden(y); const p = ONDEN[y]; delete ONDEN[y]; return p };
 export function Film(tv, kok = 'img/', renk = 0, { perde: pdk = '', genis = false, canli = '' } = {}) {
   let gl = null; try { gl = tv.getContext('webgl2', { alpha: !!pdk, antialias: false, preserveDrawingBuffer: !!window._elle }) } catch (e) { }
   const RS = {}, DK = {}, al = y => RS[y] || (RS[y] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = kok + y }));
@@ -84,7 +88,7 @@ export function Film(tv, kok = 'img/', renk = 0, { perde: pdk = '', genis = fals
   const birak = r => { const k = KV[r]; if (!k) return; delete KV[r]; k.iptal = true; if (k.e) { k.e.v.pause(); k.e.v.removeAttribute('src'); k.e.v.load(); k.e.bos = true } if (k.url) URL.revokeObjectURL(k.url); if (k.x && gl) gl.deleteTexture(k.x) };
   function canliAl(r) {
     if (!canli || KV[r]) return KV[r]; const k = KV[r] = { r, e: null, url: '', x: null, son: -1, t1: 0, red: 0 };
-    fetch(kok + canli + r + '.mp4').then(y => y.ok ? y.blob() : Promise.reject()).then(b => { if (k.iptal) return; k.url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' })); tak(k) }).catch(() => { k.red = 1 }); return k
+    videoAl(kok + canli + r + '.mp4').then(b => { if (k.iptal) return; k.url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' })); tak(k) }).catch(() => { k.red = 1 }); return k
   }
   function tak(k) { if (k.e || !k.url || k.iptal) return; for (const r in KV) if (r !== k.r && KV[r].e && r !== simdi?.q.r && r !== once?.q.r && k.r === simdi?.q.r) birak(r); const e = EL.find(a => a.bos); if (!e) return; e.bos = false; k.e = e; e.v.src = k.url; e.v.load() }
   let goz = null; const kararti = v => { try { goz = goz || Object.assign(document.createElement('canvas'), { width: 8, height: 6 }).getContext('2d', { willReadFrequently: true }); goz.drawImage(v, 0, 0, 8, 6); const a = goz.getImageData(0, 0, 8, 6).data; let t = 0; for (let i = 0; i < a.length; i += 4) t += a[i] + a[i + 1] + a[i + 2]; return t < 300 } catch { return false } };

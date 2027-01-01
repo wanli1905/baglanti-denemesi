@@ -6,7 +6,7 @@
    Yazı en çok iki satırlık altyazılara bölünür (rivayet.js alt, arac/altyazi.py), her biri kayıtta okunduğu anda gelir.
    Altı gravür canlıdır (rivayet.js CANLI, resim/canli): video anlatımın anına bağlı yürür. Ötekilerde su, kor, kar, toz ve alev ışığı oynar (EFEKT).
    Kayıt satırdan 0,4 sn, filmin ilk satırında geçişle birlikte 1,3 sn sonra başlar; geç yüklenirse satır onu bekler, yüklenemezse yazı tek başına akar. Oyun duraklayınca ya da telefon arka plana geçince satırın saati de durur. */
-import {Film} from './film.js';
+import {Film, videoOnden} from './film.js';
 import {ACILIS, ARA, KISA} from './rivayet.js';
 import {sesAc, sesDurdu, rivMuzik, anlatiYukle, anlatiCal, anlatiKis, anlatiSuruyor, filmSes} from './ses.js';
 const $ = i => document.getElementById(i), ANH = 'mk-rivayet', YER = 'mk-rivayet-yer', SES = 'mk-anlati';
@@ -64,6 +64,8 @@ export const araOyna = (n, bitince, uzadi) => { if (!ARA[n] || oyn) { bitince &&
 /* bekleme payı: öteki telefonda anlatım açık ya da kapalı olabilir, uzun olanı sayılır */
 export const araSure = n => (ARA[n] || []).reduce((t, q) => t + Math.max((q.sn || 0) * 1000, yaziMs(q)), 0);
 export const araKapat = () => kapat();
+/* yaklaşan aranın resmi, hareketli sahnesi ve kaydı önceden iner; film ilk karesinden oynar */
+export const araHazir = n => { for (const q of (ARA[n] || []).slice(0, 2)) { for (const u of ['.webp', '-d.webp']) { const i = new Image(); i.src = 'resim/rivayet/' + q.r + u } if (q.canli) videoOnden('resim/rivayet/../canli/' + q.r + '.mp4') } if (ARA[n] && anlatiAcik()) anlatiYukle(ARA[n].slice(0, 2).map(q => q.ses)) };
 /* deneme: ekrandaki canlı sahnenin durumu */
 export const filmCanli = () => film && film.canli;
 /* film bütün ekranı kapladı mı: oyun bu sırada arkada boşuna çizilmez */
