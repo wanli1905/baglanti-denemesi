@@ -3,8 +3,9 @@ const y3=v=>typeof v==='number'?Math.round(v*1000)/1000:v;
 // taşınan alanlar: ilk grup iki paket arasında doldurulur, ikinci grup eski paketten okunur
 const AR=[['x','y','vx','vy','zz'],['yon','d','kos','can','sars','indi','kenar','tepe','guc','koru','kac','kut','kilis','celik']];
 const ME=[['x','y','vx','vy'],['yon','d','kenar','tepe','yuz','can','ger','atT','nis','yap','isi']];
-const DU=[['x','y','vx','hx','hy','hz','egim','ax'],['yon','d','can','zirh','agir','say','bek','sure','faz','isikli','isikT','tur','kol','hd','tir','kutlu','isa']];
-export const TIP={ar:AR,me:ME,du:DU};
+const DU=[['x','y','vx','hx','hy','hz','egim','ax'],['yon','d','can','zirh','agir','say','bek','sure','faz','isikli','isikT','tur','kol','hd','tir','kutlu','isa','geri','kab']];
+const SU=[['x','y','vx'],['yon','d','can','hd','sure','isa','sira','kz','en']];
+export const TIP={ar:AR,me:ME,du:DU,su:SU};
 export const paketle=(k,[S,D])=>[S.map(n=>y3(k[n]??0)),D.map(n=>y3(k[n]??0)),y3(k.st)];
 export function sayilar(p,[S,D]){return Array.isArray(p)&&Array.isArray(p[0])&&Array.isArray(p[1])&&p[0].length===S.length&&p[1].length===D.length&&p[0].every(Number.isFinite)&&Number.isFinite(p[2])}
 /* a ile b arasında u (0..1); gs: paketler arası saniye, hiz: oyun hızı */
