@@ -1,7 +1,7 @@
 // İki telefonu doğrudan bağlar. Oyunu bilmez: sağlam yol (sırayla, kayıpsız) ve hızlı yol (konumlar; kaybolan beklenmez).
 // Buluşma için PeerJS'in ücretsiz servisi kullanılır, oyun verisi oradan geçmez.
 const YEREL=['localhost','127.0.0.1'].includes(location.hostname);
-const ON='iki-yaka-6-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
+const ON='iki-yaka-7-',HARF='ABCDEHKMNPRSTUVYZ23456789',simdi=()=>performance.now();
 const AYAR={debug:0,config:{iceServers:YEREL?[]:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 if(YEREL)Object.assign(AYAR,{host:'127.0.0.1',port:+(new URLSearchParams(location.search).get('ps')||9123),path:'/',secure:false});
 export const varMi=()=>typeof window.Peer==='function'&&typeof RTCPeerConnection==='function';
