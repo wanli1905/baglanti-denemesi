@@ -63,7 +63,8 @@ export const RIVAYET = [
   { t: 'Kayanın dibindeki eve bir gelin geldi; kralın kızıydı. Aragon yazıyı ondan öğrendi; ilk okuduğu ad, onun adı oldu. O evin kapısı bir daha açık unutulmadı, çünkü bir daha giden olmadı. Bu rivayeti eşikte oturup torunlarına anlatan da Aragon’un kendisidir.', r: 'ev', a: [0.5, 0.35, 1.1], b: [0.42, 0.55, 0.72] },
   { t: 'O günden beri bu topraklarda yola çıkanın ardından su dökülür. Su gibi gitsin, su gibi dönsün diye.', r: 'gol', a: [0.45, 0.62, 0.8], b: [0.5, 0.4, 1] }] }
 ];
-export const ACILIS = [
+/* Kısa rivayet: dokuz levha. Menüdeki "Rivayet" düğmesi hepsini oynatır. */
+export const KISA = [
  { t: 'Rivayet odur ki göl, o zamanlar şimdikinden derindi ve dibinde, adı anılmayan bir şey uyurdu. Bu, onu uyandıran iki kişinin rivayetidir.', r: 'gol', a: [0.5, 0.4, 1], b: [0.45, 0.62, 0.75] },
  { t: 'O gölün kıyısında, kralların kayasının dibinde bir asker yaşardı. Adı Aragon’du.', r: 'aragon', a: [0.5, 0.45, 1.12], b: [0.6, 0.45, 0.71] },
  { t: 'Adının ordu tabletine yazıldığı yıl babası eşikten çıktı, bir daha da dönmedi. O günden sonra evin yükü onun omzundaydı. Onu yorgun gören çok oldu. Eğilmiş gören olmadı.', r: 'baba', a: [0.5, 0.5, 1.18], b: [0.5, 0.3, 0.78], od: [.3, .6, .006] },
@@ -74,3 +75,7 @@ export const ACILIS = [
  { t: 'Üçüncü günün akşamı Aragon avluda, yoldaşlarının arasında yere düştü. Yarası derindi.', r: 'dustu', a: [0.5, 0.35, 1.05], b: [0.45, 0.62, 0.71] },
  { t: 'Gözünü açtığında avlu ıssızdı ve başucunda ışıktan bir suret duruyordu.', r: 'isik', a: [0.5, 0.4, 1.12], b: [0.45, 0.66, 0.68], isik: [.5, .42, .42, .85] }
 ];
+/* Seçim 8A: açılış yalnız göl levhası ve ilk iki cümle, yirmi saniye (sn). Kalanı bölüm aralarında anlatılır:
+   1 kapı açılıp tünele girerken (Aragon, baba), 2 taş bekçi yıkılınca (Meri, ilk bakış), 3 canavar göle gömülünce, adadan önce (yıllar, savaş, ışık). */
+export const ACILIS = [{ ...KISA[0], sn: 20 }];
+export const ARA = { 1: KISA.slice(1, 3), 2: KISA.slice(3, 5), 3: KISA.slice(5, 9) };
