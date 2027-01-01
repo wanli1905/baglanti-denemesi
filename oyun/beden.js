@@ -126,6 +126,22 @@ function kenarEl(b,k){if(!(b.elG>.01))return;for(const[e,z]of[['Left',-.2],['Rig
 export function kalkanKur(b,kal,on,dt,yuk=1.12,ile=.36){const K=b.K,I=b.ileri;b.kg=(b.kg||0)+((on?1:0)-(b.kg||0))*Math.min(1,dt*18);const g=b.kg,h=V[11];
  if(g>.02){h.copy(I).multiplyScalar(ile).add(b.dis.position);h.y+=yuk;h.z+=.05;ik(K.LeftArm,K.LeftForeArm,K.LeftHand,h,g,v3(0,-1,0))}
  return g}
+/* taşı iter: avuçlar taşta, gövde öne yüklü; basan ayak yerinde kalır, topuğu kalka kalka geriye iter, öteki öne atılır. Adım, taşın gittiği yoldan hesaplanır: ayak kaymaz */
+const ITC=1.1,ITB=.62,ITQ=[0,0,0,0].map(()=>new THREE.Quaternion()),ITM=new THREE.Matrix4();
+function itPoz(b,k,t){const g=b.itG;if(!(g>.01))return;const y=b.itY,K=b.K,E=b.eksen,X=b.itX,yol=y*X,f2=Math.sin(yol/ITC*12.566),ey=[];
+ ['Left','Right'].forEach((e,i)=>{K[e+'Foot'].getWorldQuaternion(ITQ[i]);K[e+'Foot'].getWorldPosition(V[11]);ey[i]=V[11].y-k.y});
+ b.dis.position.x-=y*.10*g;b.m.position.y-=(.095+.018*f2)*g;b.dis.updateMatrixWorld(true);
+ eksenDon(K.Hips,E,(.64+.03*f2)*g);eksenDon(K.Spine1,E,(.12-.04*f2)*g);eksenDon(K.Neck,E,-.22*g);eksenDon(K.Head,E,-.20*g);
+ const kx=b.dis.position.x;
+ ['Left','Right'].forEach((e,i)=>{const z=i?1:-1,p=(((yol/ITC+i*.5)%1)+1)%1;let fx,yk,eg;
+  if(p<ITB){const u=p/ITB,r=yumu((u-.5)/.5);fx=.14-.68*u;yk=.12*r;eg=.85*r}else{const u=(p-ITB)/(1-ITB),r=1-u;fx=-.54+.68*yumu(u);yk=.12*r+.11*Math.sin(Math.PI*u);eg=.85*r-.22*Math.sin(Math.PI*u)}
+  const h=V[11].set(kx+y*fx,k.y+ey[i]+yk,b.z+z*.12*y);ik(K[e+'UpLeg'],K[e+'Leg'],K[e+'Foot'],h,g,v3(y,.15,z*.08*y));
+  const F=K[e+'Foot'];F.getWorldQuaternion(ITQ[2]);ITQ[3].setFromAxisAngle(E,eg).multiply(ITQ[i]);ITQ[2].slerp(ITQ[3],g);F.parent.getWorldQuaternion(ITQ[3]).invert();F.quaternion.copy(ITQ[3].multiply(ITQ[2]));F.updateMatrixWorld(true);
+  // avuç taşa dayanır: parmaklar yukarı, başparmak içeri
+  const el=V[11].set(X-y*.055,k.y+1.06+(i?.06:-.04),b.z+z*.23*y);ik(K[e+'Arm'],K[e+'ForeArm'],K[e+'Hand'],el,g,v3(-y*.2,-1,z*y*.7));
+  const H=K[e+'Hand'],a=K[e+'HandIndex1'].position.clone().normalize(),c=K[e+'HandThumb1'].position.clone();c.addScaledVector(a,-c.dot(a)).normalize();
+  ITM.makeBasis(a,c,a.clone().cross(c));ITQ[2].setFromRotationMatrix(ITM).invert();const A=v3(y*.16,1,0).normalize(),C=v3(0,0,-z*y);ITM.makeBasis(A,C,A.clone().cross(C));ITQ[3].setFromRotationMatrix(ITM).multiply(ITQ[2]);H.getWorldQuaternion(ITQ[2]).slerp(ITQ[3],g);H.parent.getWorldQuaternion(ITQ[3]).invert();H.quaternion.copy(ITQ[3].multiply(ITQ[2]));H.updateMatrixWorld(true)});
+ b.dis.updateMatrixWorld(true)}
 export class Aragon extends Beden{
  constructor(sahne){super(sahne,'aragon',.1);this.yuva=this.elTut('Right');this.kilic=sert('kilic',{renk:0xfff2da,ton:[.94,1.0,1.08],met:.7});this.kilic.scale.set(1.25,1.12,1.25);this.yuva.add(this.kilic);
   this.kin=sert('kilic',{renk:0xfff2da,ton:[.94,1.0,1.08],met:.7});{const q=new THREE.Group();q.scale.setScalar(100);q.position.set(17,2,3);q.rotation.set(2.75,0,.25);q.add(this.kin);this.kin.position.y=-.12;this.K.Hips.add(q)}this.kin.visible=false;
@@ -158,7 +174,8 @@ export class Aragon extends Beden{
   if(ek);else if(d==='vur1'){ek='v1';et=VUR1(s);hz=28}else if(d==='vur2'){ek='v2';et=VUR2(s);hz=28}else if(d==='vur3'){ek='v3';et=VUR3(s);hz=28}else if(d==='hvur'){ek='dal';et=HVUR(s);hz=30}else if(d==='hvur2'){ek='hv2';et=s*1.85;hz=32}else if(d==='hvur3'){ek='hv3';et=s*2.55;hz=32}
   else if(d==='kacin'){ek=yr?'mkac':'yuv';et=yr?.05+s*1.7:.06+s*2.35;hz=34}else if(d==='kalkan'){if(s<.01+k.sars){ek='blv';et=.42-(k.sars-s)}else{ek='bl';et=t%1.3}hz=30}else if(d==='yara'){const n=Math.round(k.can||0)%3;ek=['ya1','ya2','ya3'][n];et=[.08,.10,.16][n]+s*[1.3,1.5,2.0][n];hz=30}else if(d==='dus'){ek='dusy';et=Math.min(3.85,.1+s*2.3)}else if(d==='kalk'){ek='ykalk';et=1.0+s*2.9;hz=12}
   if(!ek){const q=this.araAl(k,dt);if(q){[ek,et]=q;hz=24}}else this.ov=null;
-  this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.92,egil:eg+(d==='yar'?.42:0)+(d==='yer'&&this.hv>3&&!yr?.05:0)});if(!['dus','kalk','uyan','kacin','hkac','asir','duvar','tutsak'].includes(d))this.bak(k.bak,dt,t,yr?.06:savas?.030:.018,yr?3.4:savas?3:1.8);kenarEl(this,k);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir();{const g=!!ke||d==='cek';this.kilic.visible=!g;this.kin.visible=g}
+  const it=k.iten||0;if(it){this.itY=it;this.itX=k.itX;ek=null;this.ov=null}this.itG=(this.itG||0)+((it?1:0)-(this.itG||0))*Math.min(1,dt*(it?9:12));if(d!=='yer')this.itG=0;const iG=this.itG;if(iG>.02){this.duz=1;savas*=1-iG;const n=Math.floor(this.itX*this.itY/ITC*2);if(it&&n!==this.itN){this.itN=n;adim&&adim()}}
+  this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.92,egil:eg+(d==='yar'?.42:0)+(d==='yer'&&this.hv>3&&!yr?.05:0)});if(!['dus','kalk','uyan','kacin','hkac','asir','duvar','tutsak'].includes(d))this.bak(k.bak,dt,t,yr?.06:savas?.030:.018,yr?3.4:savas?3:1.8);kenarEl(this,k);itPoz(this,k,t);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir(1.05-.85*iG);{const g=!!ke||d==='cek'||iG>.35;this.kilic.visible=!g;this.kin.visible=g}
   this.dis.updateMatrixWorld(true);const on=d==='kalkan'||d==='yar',g=kalkanKur(this,this.kal,on,dt,d==='yar'?1.24:1.12,d==='yar'?.46:.36),K=this.K;
   // sırttaki yer ile koldaki yer arasında
   K.Spine2.getWorldPosition(V[0]);V[0].addScaledVector(this.ileri,-.25);V[0].y+=.06;K.LeftHand.getWorldPosition(V[1]);V[1].addScaledVector(this.ileri,.07);
