@@ -3,8 +3,8 @@ Aragon modeli: Tripo AI ücretsiz sürümüyle üretildi, geçicidir.
 İnsan hareketlerinin bir kısmı: Universal Animation Library, CC0.
 Bağlantı: PeerJS, MIT (peerjs-LICENSE.txt).
 Çizim: three.js, MIT.
-Hikâye gravürleri: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5).
+Hikâye gravürleri: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5). Hareketli altı gravür: ElevenLabs üzerinden Kling.
 Dövüş efektlerinin dokusu: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5).
 Müzik: VSCO-2 Community Edition çalgı kayıtlarından dizildi, CC0.
 Dövüş sesleri: Kenney RPG Audio ve Impact Sounds kayıtlarından katmanlandı, CC0.
-Anlatım: ElevenLabs. Patron ve tünel müzikleri: ElevenLabs Music v2.5, Creator planı. Film geçişinin dokusu ve sesleri: ElevenLabs (GPT Image 2.5, Sound Effects v3).
+Anlatım: ElevenLabs. Patron, tünel, Avlu dövüşü ve Göl kıyısı müzikleri: ElevenLabs Music v2.5, Creator planı. Film geçişinin dokusu ve sesleri: ElevenLabs (GPT Image 2.5, Sound Effects v3).
