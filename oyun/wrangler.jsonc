@@ -1,5 +1,11 @@
 {
   "name": "little-mountain-cf13",
+  "main": "isci.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./", "run_worker_first": ["/baglanti"] },
+  // istek sınırı: kişi başı dakikada 12, toplam dakikada 120
+  "ratelimits": [
+    { "name": "KISI_SINIR", "namespace_id": "1401", "simple": { "limit": 12, "period": 60 } },
+    { "name": "TOPLAM_SINIR", "namespace_id": "1402", "simple": { "limit": 120, "period": 60 } }
+  ]
 }

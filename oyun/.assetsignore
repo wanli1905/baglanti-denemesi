@@ -1,5 +1,8 @@
 wrangler.jsonc
 .assetsignore
+isci.js
 node_modules
 .wrangler
 .git
+.dev.vars*
+.env*

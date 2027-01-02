@@ -1,7 +1,7 @@
 Bu bir oyun denemesidir.
 Aragon modeli: Tripo AI ücretsiz sürümüyle üretildi, geçicidir.
 İnsan hareketlerinin bir kısmı: Universal Animation Library, CC0.
-Bağlantı: PeerJS, MIT (peerjs-LICENSE.txt).
+Bağlantı: PeerJS, MIT (peerjs-LICENSE.txt). Doğrudan yol kapalıysa aktarma: Cloudflare Realtime TURN.
 Çizim: three.js, MIT.
 Hikâye gravürleri: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5). Hareketli altı gravür: ElevenLabs üzerinden Kling.
 Dövüş efektlerinin dokusu: yapay zekâ ile üretildi (ElevenLabs üzerinden GPT Image 2.5).
