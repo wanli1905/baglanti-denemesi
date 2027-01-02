@@ -1,5 +1,5 @@
 // Göl canavarının kuralları. Çizim yok. Meri'nin işi göze ışık oku atmak ve suyun altını görmek, Aragon'un işi kaçıp yere düşen başa vurmak.
-import {GOL,BULUS,gec,tamMi,tamOdul,tehlike,siyrik,patla,isaKoy,gectiMi} from './kural.js';
+import {AG} from './agachal.js';import {GOL,BULUS,gec,tamMi,tamOdul,tehlike,siyrik,patla,isaKoy,gectiMi} from './kural.js';
 const sik=(v,a=0,b=1)=>v<a?a:v>b?b:v,yum=u=>{u=sik(u);return u*u*(3-2*u)},ic=(a,b,t)=>a+(b-a)*t;
 const SURE={hazir:[1.40,1.14,.94],sapli:[1.9,1.45,1.15],bek:[.95,.62,.38],alti:[3.2,2.7,2.2]};
 /* aşama ilerledikçe: ardarda çakma, geri dönen süpürme, peş peşe dalga, ikinci dalış */
@@ -84,11 +84,11 @@ export function canavarIsik(e,x,olay){
  if(e.d==='tut')return canavarDon(e,olay);
  if(e.d==='buz'){if(!e.kutlu){e.kutlu=1;olay('ckutlu',e)}return true}
  if(!['hazir','sapli','asili'].includes(e.d)||e.isikli)return false;e.isikli=true;e.isikT=e.st;isaKoy(e,olay);olay('ckor',e);if(e.d==='hazir')gec(e,'sende');return true}
-const ERIM={vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1],hvur2:[1.9,.08,.24,1],hvur3:[2.1,.16,.34,2]};
+const ERIM={agr:[2.3,.60,.78,4],drb:[1.6,.08,.22,1],vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1],hvur2:[1.9,.08,.24,1],hvur3:[2.1,.16,.34,2]};
 export function canavarKilic(k,e,olay){const a=acik(e);if(a===null||k.vurdu?.includes(e))return;let g=0;
- if(k.d==='dalis'){if(!k.indi||k.st>.09||Math.abs(a-k.x)>2.2)return;g=3}else{const v=ERIM[k.d];if(!v||k.st<v[1]||k.st>v[2])return;const m=(a-k.x)*k.yon,cv=k.d==='vur4'||k.d==='karsi2'?-1.7:-.7;if(m<cv||m>v[0]+.75||k.y>e.y+2.2)return;g=v[3]}
+ if(k.d==='dalis'){if(!k.indi||k.st>.09||Math.abs(a-k.x)>2.2)return;g=3}else{const v=ERIM[k.d];if(!v||k.st<v[1]||k.st>v[2])return;const m=(a-k.x)*k.yon,cv=k.d==='vur4'||k.d==='karsi2'?-1.7:-.7;if(m<cv||m>v[0]+.75||k.y>e.y+2.2)return;g=v[3]+(k.d==='agr'&&AG.agr===1?2:k.d==='vur4'&&AG.bitir?1:0)}
  (k.vurdu||=[]).push(e);if(k.kilis>0&&e.d==='sapli'&&!e.isikli){k.kilis=0;canavarIsik(e,k.x,olay);return}   // tam zamanında kalkanla dolan kılıç başı yere serer
- if(k.kut>0)g*=1.5;if(e.d==='yat')g+=patla(k,e,false,olay,4);const q={x:k.x+Math.sign(a-k.x||1)*Math.min(1.1,Math.abs(a-k.x)),y:e.y,ad:'canavar',itme:k.yon};
+ if(k.sert>0){g*=2;k.sert=0}if(k.kut>0)g*=1.5;if(e.d==='yat')g+=patla(k,e,false,olay,4);const q={x:k.x+Math.sign(a-k.x||1)*Math.min(1.1,Math.abs(a-k.x)),y:e.y,ad:'canavar',itme:k.yon};
  if(e.d==='sapli'){g*=.35;olay('cpul',q)}else{e.irk=.26;olay('cyara',q)}yara(e,g)}
 function yara(e,g){e.can-=g;const es=e.en*(2-e.faz)/3;if(e.can<=es)e.can=e.d==='yat'?es:es+.5}
 /* dondurma: hazırlığı uzatır, dalgayı söndürür; Aragon ağızdayken bütün boynu buza çevirir */

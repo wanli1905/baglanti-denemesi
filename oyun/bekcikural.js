@@ -1,5 +1,5 @@
 // Dev taş bekçinin kuralları. Çizim yok. Aragon'un işi yumruktan kaçıp vurmak, Meri'nin işi ışıkla taşı yumuşatmak.
-import {ODA,gec,tamMi,tamOdul,tehlike,siyrik,patla,isaKoy,gectiMi} from './kural.js';
+import {AG} from './agachal.js';import {ODA,gec,tamMi,tamOdul,tehlike,siyrik,patla,isaKoy,gectiMi} from './kural.js';
 const sik=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const SURE={hazir:[1.08,.92,.78],sapli:[2.3,1.8,1.5],bek:[.9,.6,.36]};
 const ART={yumruk:[0,.25,.45],supur:[0,.35,.6]},sans=(e,a)=>Math.random()<ART[a][e.faz];   // ikinci yumruk, geri dönen kol
@@ -43,9 +43,9 @@ export function bekciAdim(e,h,dt,olay,k=h){
  e.vx+=(hx-e.vx)*Math.min(1,dt*3);e.x=sik(e.x+e.vx*dt,...e.alan)}
 /* Meri'nin ışığı saplanan yumruğun yazısını yakar */
 export function bekciIsik(e,x,olay){if(e.d!=='sapli'||e.isikli||Math.abs(e.hx-x)>8)return false;e.isikli=true;e.isikT=e.st;isaKoy(e,olay);olay('bisik',e);return true}
-const ERIM={vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1],hvur2:[1.9,.08,.24,1],hvur3:[2.1,.16,.34,2]};
+const ERIM={agr:[2.3,.60,.78,4],drb:[1.6,.08,.22,1],vur1:[1.9,.13,.24,1],vur2:[1.9,.1,.22,1],vur3:[2.05,.17,.3,2],vur4:[2.2,.13,.38,3],atil:[1.7,.05,.26,2],karsi:[1.9,.13,.25,1],karsi2:[2.2,.19,.36,4],hvur:[1.9,.1,.26,1],hvur2:[1.9,.08,.24,1],hvur3:[2.1,.16,.34,2]};
 export function bekciKilic(k,e,olay){if(e.d==='olu'||e.d==='bekle'||k.vurdu?.includes(e))return;let g=0;const a=acik(e),tx=a??e.x;
- if(k.d==='dalis'){if(!k.indi||k.st>.09||Math.abs(tx-k.x)>2.1)return;g=3}else{const v=ERIM[k.d];if(!v||k.st<v[1]||k.st>v[2])return;const m=(tx-k.x)*k.yon,cv=k.d==='vur4'||k.d==='karsi2'?-1.6:-.5;if(m<cv||m>v[0]+.35||k.y>e.y+2.3)return;g=v[3]}
+ if(k.d==='dalis'){if(!k.indi||k.st>.09||Math.abs(tx-k.x)>2.1)return;g=3}else{const v=ERIM[k.d];if(!v||k.st<v[1]||k.st>v[2])return;const m=(tx-k.x)*k.yon,cv=k.d==='vur4'||k.d==='karsi2'?-1.6:-.5;if(m<cv||m>v[0]+.35||k.y>e.y+2.3)return;g=v[3]+(k.d==='agr'&&AG.agr===1?2:k.d==='vur4'&&AG.bitir?1:0);if(k.sert>0){g*=2;k.sert=0}}
  (k.vurdu||=[]).push(e);if(k.kilis>0&&!(k.kut>0)&&e.d==='sapli'&&!e.isikli)bekciIsik(e,e.hx,olay);if(k.kut>0){g*=1.5;if(e.d==='sapli'&&!e.isikli)bekciIsik(e,e.hx,olay)}const q={x:k.x+Math.sign(tx-k.x||1)*Math.min(1.2,Math.abs(tx-k.x)),y:e.y,ad:'bekci',itme:k.yon};
  if(a===null||e.d==='sapli'&&!e.isikli){k.itme=-k.yon*2.2;olay('btas',q);return}
  g+=patla(k,e,false,olay,4);if(e.d==='sapli'){e.kol-=g;olay('bkol',q);if(e.kol<=0){e.isikli=false;gec(e,'diz');olay('bdiz',e)}return}
