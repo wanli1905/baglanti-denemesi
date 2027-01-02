@@ -8,3 +8,5 @@ Dövüş efektlerinin dokusu: yapay zekâ ile üretildi (ElevenLabs üzerinden G
 Müzik: VSCO-2 Community Edition çalgı kayıtlarından dizildi, CC0.
 Dövüş sesleri: Kenney RPG Audio ve Impact Sounds kayıtlarından katmanlandı, CC0.
 Anlatım: ElevenLabs. Patron, tünel, Avlu dövüşü ve Göl kıyısı müzikleri: ElevenLabs Music v2.5, Creator planı. Film geçişinin dokusu ve sesleri: ElevenLabs (GPT Image 2.5, Sound Effects v3).
+Tuş taşları ve mola tableti: oyunun arayüz tasarım paketinden.
+Mola ekranının yazı tipleri: EB Garamond ve Cormorant Garamond, SIL OFL 1.1 (yazi/OFL.txt).
