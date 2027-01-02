@@ -81,7 +81,7 @@ export function gravur({renk=0xffffff,map=null,bordo=0,parla=0,koyu=1,karakter=f
    vec3 yikama=mix(mix(mur*1.6,orta,smoothstep(0.,.42,t)),kagit,smoothstep(.28,.92,t));
    // suluboya: güneş gören yer sıcak, gölge soğuk; mürekkep çizgisi üstte kalır
    yikama*=mix(vec3(1.),uTon*mix(uGk,uGs,smoothstep(.10,.70,t)),uRk);
-   if(uMet>0.&&uRk>.5){vec3 yv=reflect(-B,N);vec3 gk2=mix(vec3(.30,.20,.13),mix(uUzA,vec3(.86,.96,1.05),smoothstep(.0,.7,yv.y)),smoothstep(-.25,.25,yv.y));yikama=mix(yikama,yikama*.55+gk2*uTon*(.25+.55*t),uMet*(.35+.5*pow(1.-ndv,2.)));}
+   if(uMet>0.&&uRk>.004){vec3 yv=reflect(-B,N);vec3 gk2=mix(vec3(.30,.20,.13),mix(uUzA,vec3(.86,.96,1.05),smoothstep(.0,.7,yv.y)),smoothstep(-.25,.25,yv.y));yikama=mix(yikama,yikama*.55+gk2*uTon*(.25+.55*t),uRk*uMet*(.35+.5*pow(1.-ndv,2.)));}
    vec3 son=mix(yikama,mur,m*(.80-.25*smoothstep(.0,.2,k*.2))*mix(1.,.86,uRk));
    float bo=uBordo;
    #ifdef USE_MAP
@@ -93,10 +93,10 @@ export function gravur({renk=0xffffff,map=null,bordo=0,parla=0,koyu=1,karakter=f
    son+=mix(vec3(1.,.93,.78),vec3(1.,.80,.42),uRk)*(sicak*mix(.20,.27,uRk))*(1.-m*.7);
    son+=vec3(1.,.40,.08)*min(ates,1.1)*.30*uRk*(1.-m*.6);
    // ıslak taş: çukurlarda su birikir, ateşi ve göğü yansıtır
-   if(uIslak>.01&&uKarakter<.5&&N.y>.75&&uRk>.5){float bi=sin(vDP.x*1.3+1.6*sin(vDP.z*1.1))*sin(vDP.z*1.9+1.2*sin(vDP.x*.7))*.5+.5+.10*sin(vDP.x*7.+vDP.z*9.);float sl=smoothstep(.60,.70,bi)*uIslak;
+   if(uIslak>.01&&uKarakter<.5&&N.y>.75&&uRk>.004){float bi=sin(vDP.x*1.3+1.6*sin(vDP.z*1.1))*sin(vDP.z*1.9+1.2*sin(vDP.x*.7))*.5+.5+.10*sin(vDP.x*7.+vDP.z*9.);float sl=smoothstep(.60,.70,bi)*uIslak;
     vec3 yv=reflect(-B,normalize(N+vec3(.03*sin(vDP.x*17.+uZaman*1.3),0.,.03*sin(vDP.z*21.-uZaman))));vec3 su=mix(uUzA,uUzU,.5)*.34;
     for(int i=0;i<3;i++){vec3 q=uLamba[i].xyz-vDP;float d=length(q);su+=vec3(1.,.52,.16)*uLamba[i].w*pow(max(0.,dot(yv,q/d)),14.)*2.2/(1.+d*.18);}
-    son=mix(son,su,sl*(.45+.45*pow(1.-ndv,2.)));}
+    son=mix(son,su,uRk*sl*(.45+.45*pow(1.-ndv,2.)));}
    if(uKarO>.01&&uKarakter<.5){float kn=sin(vDP.x*1.9+1.5*sin(vDP.z*1.4+vDP.y))*.5+sin(vDP.x*4.7+vDP.z*3.3+1.1*sin(vDP.x*2.3))*.27+sin(vDP.z*7.1-vDP.x*3.1+vDP.y*5.)*.13;
     float ks=smoothstep(.34,.62,N.y+kn*.17)*uKarO;vec3 kr=mix(vec3(.47,.58,.76),vec3(1.,.99,.965),smoothstep(.14,.62,t));kr=mix(kr,kr*mix(uGk*1.18,uGs,smoothstep(.15,.55,t)),.45);
     son=mix(son,mix(kr,vec3(.24,.29,.42),m*.17)+vec3(1.,.74,.38)*(sicak*.22+min(ates,1.1)*.30)*(1.-m*.5),ks*.96);}

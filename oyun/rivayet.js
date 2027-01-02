@@ -28,7 +28,7 @@ export const RIVAYET = [
 { no: "VII", ad: "Mühür", muzik: 'rivayet_nefes', p: [
  { t: "Bir bahar Meri, kralın suyunun doğduğu pınara çıktı. Kral Menua’nın açtırdığı kanal o pınardan başlar, Tuşpa’nın bağlarına su taşır. Bugün de taşır.", r: "7-1", ses: "7-1", alt: [[0, "Bir bahar Meri, kralın suyunun doğduğu pınara çıktı."], [4.09, "Kral Menua’nın açtırdığı kanal o pınardan başlar,"], [7.53, "Tuşpa’nın bağlarına su taşır. Bugün de taşır."]], sn: 12.2, a: [0.4, 0.31, 0.74], b: [0.6, 0.44, 0.9], gd: [0.27, 0.34] },
  { t: "Meri, boynundaki mührü çıkardı. Üstünde kendi adı kazılıydı. Onu suya bıraktı. Kimin bulacağını bilmiyordu. Yalnız bir şey biliyordu. Bir vakit tableti yerden kaldıran o eller, bu suyun kıyısında bir yerde nöbet tutuyordu.", r: "7-2", ses: "7-2", alt: [[0, "Meri, boynundaki mührü çıkardı."], [2.5, "Üstünde kendi adı kazılıydı. Onu suya bıraktı."], [6.43, "Kimin bulacağını bilmiyordu. Yalnız bir şey biliyordu."], [10.29, "Bir vakit tableti yerden kaldıran o eller,\nbu suyun kıyısında bir yerde nöbet tutuyordu."]], sn: 17.5, a: [0.46, 0.33, 0.86], b: [0.58, 0.53, 0.92], gd: [0.3, 0.6] },
- { t: "Su, mührü günlerce taşıdı. Bir sabah, kanal nöbetindeki asker, sazlara takılmış küçük bir taş gördü. Eğildi, aldı, avucunda çevirdi. Üstündeki adı okuyamadı. Ama işaretin bir yarısını tanıdı. Yıllardır heybesinde taşıdığı kırık tablette, aynı yarım işaret duruyordu. O an bildi. Bunca yıl beklediği, oydu.", r: "7-3", ses: "7-3", alt: [[0, "Su, mührü günlerce taşıdı."], [2.64, "Bir sabah, kanal nöbetindeki asker,\nsazlara takılmış küçük bir taş gördü."], [7.67, "Eğildi, aldı, avucunda çevirdi. Üstündeki adı okuyamadı."], [12.63, "Ama işaretin bir yarısını tanıdı."], [15.41, "Yıllardır heybesinde taşıdığı kırık\ntablette, aynı yarım işaret duruyordu."], [21.09, "O an bildi. Bunca yıl beklediği, oydu."]], sn: 25.9, a: [0.58, 0.58, 0.94], b: [0.45, 0.23, 0.56] }] },
+ { t: "Su, mührü günlerce taşıdı. Bir sabah, kanal nöbetindeki asker, sazlara takılmış küçük bir taş gördü. Eğildi, aldı, avucunda çevirdi. Üstündeki adı okuyamadı. Ama işaretin bir yarısını tanıdı. Yıllardır heybesinde taşıdığı kırık tablette, aynı yarım işaret duruyordu. O an bildi. Bunca yıl beklediği, oydu.", r: "7-3", ses: "7-3", alt: [[0, "Su, mührü günlerce taşıdı."], [2.64, "Bir sabah, kanal nöbetindeki asker,\nsazlara takılmış küçük bir taş gördü."], [7.67, "Eğildi, aldı, avucunda çevirdi. Üstündeki adı okuyamadı."], [12.63, "Ama işaretin bir yarısını tanıdı."], [15.41, "Yıllardır heybesinde taşıdığı kırık\ntablette, aynı yarım işaret duruyordu."], [21.09, "O an bildi. Bunca yıl beklediği, oydu."]], sn: 25.9, a: [0.58, 0.58, 0.94], b: [0.45, 0.23, 0.56], gz: [[0, 0.7], [1.2, 0.7], [5.6, 0.29], [26, 0.27]] }] },
 { no: "VIII", ad: "Işık", muzik: 'meri', p: [
  { t: "Mührü boynuna astığı gece, heybesindeki yarım tablet ısındı. Kilin üstünde bir ışık belirdi, ışığın içinde bir suret. Kralın kızı, Tuşpa’daki odasında kendi yarısına eğilmiş, yazıyordu. Yazdığı her işaret, günlerce yol ötede yanıyordu.", r: "8-1", ses: "8-1", alt: [[0, "Mührü boynuna astığı gece,\nheybesindeki yarım tablet ısındı."], [4.49, "Kilin üstünde bir ışık belirdi, ışığın içinde bir suret."], [9.03, "Kralın kızı, Tuşpa’daki odasında\nkendi yarısına eğilmiş, yazıyordu."], [14.17, "Yazdığı her işaret, günlerce yol ötede yanıyordu."]], sn: 19.2, a: [0.38, 0.46, 0.78], b: [0.54, 0.39, 0.9], gd: [0.3, 0.29] },
  { t: "Meri, o geceden sonra her gece yazdı. Aragon’un okuyamadığını biliyordu, yine de yazdı. Aragon bir tek işareti bile okuyamadı, yine de her gece, ışık sönene dek baktı. İki yarı, geceler boyu ılık kaldı.", r: "8-2", ses: "8-2", alt: [[0, "Meri, o geceden sonra her gece yazdı.\nAragon’un okuyamadığını biliyordu, yine de yazdı."], [6.81, "Aragon bir tek işareti bile okuyamadı,\nyine de her gece, ışık sönene dek baktı."], [13.14, "İki yarı, geceler boyu ılık kaldı."]], sn: 17.0, a: [0.34, 0.49, 0.68], b: [0.55, 0.4, 0.94], gd: [0.28, 0.31] },
@@ -64,7 +64,7 @@ export const RIVAYET = [
  { t: "O günden beri bu topraklarda, yola çıkanın ardından su dökülür. Su gibi gitsin, su gibi gelsin diye.", r: "13-5", ses: "13-5", alt: [[0, "O günden beri bu topraklarda,\nyola çıkanın ardından su dökülür."], [4.37, "Su gibi gitsin, su gibi gelsin diye."]], sn: 8.5, a: [0.34, 0.43, 0.7], b: [0.56, 0.41, 0.94] }] }
 ];
 /* hareketli hâli olan gravürler (resim/canli, arac/canlisahne.py; ElevenLabs) */
-const CANLI = ['5-2', '9-5', '11-1', '11-2', '12-2', '13-3'];
+const CANLI = ['5-2', '8-1', '9-5', '11-1', '11-2', '12-2', '13-3'];
 /* öteki gravürlerin canlı efektleri. prt: [tür, yoğunluk] 1 kar ya da çiçek yaprağı, 2 yağmur, 3 kor, 4 ışıkta toz, 5 kabarcık; su: oynayan su [x0, y0, x1, y1]; alev: titreyen ışık [x, y, yarıçap, güç]. Yerler gravürün kendi üstünde 0..1 */
 const EFEKT = {
   '1-1': { prt: [5, .30], su: [-.1, .08, 1.1, .25] }, '1-2': { su: [.56, .22, 1.1, .80] }, '1-3': { su: [.44, .30, 1.1, .92] }, '2-1': { prt: [4, .3], su: [.78, .58, 1.1, .82] }, '2-2': { prt: [1, .04], su: [-.1, .55, .3, .8] },
@@ -78,14 +78,38 @@ const EFEKT = {
   '11-3': { su: [-.1, .40, 1.1, .86] }, '12-1': { prt: [4, .22], su: [.42, .56, 1.1, .92] }, '12-3': { su: [.30, .30, .68, 1.1] },
   '13-1': { su: [.20, .46, .74, .66] }, '13-2': { prt: [1, .30], alev: [.49, .80, .26, .62] }, '13-3': { prt: [1, .12] }, '13-4': { prt: [4, .30], su: [-.1, .46, .30, .72] }, '13-5': { su: [.36, .30, 1.1, .56] }
 };
-const S = {}; for (const b of RIVAYET) for (const q of b.p) S[q.r] = { ...q, ...EFEKT[q.r], ...(CANLI.includes(q.r) ? { canli: true } : {}), muzik: b.muzik };
-const sec = (...a) => a.map(k => S[k]);
+/* anlatımın altına düşen film sesleri, satırın kaydına göre: [ses, an (sn), düzey]. muhur ve ugultu ses/film içinde, cinla (tabletin çınlaması) ses.js içinde. Anlatım kapalıyken yazının hızına uyar */
+const EFK = { '7-2': [['muhur', 5.8, .9]], '8-3': [['ugultu', 5.5, .5]], '8-1': [['cinla', 4.5, 1]] };
+const S = {}; for (const b of RIVAYET) for (const q of b.p) S[q.r] = { ...q, ...EFEKT[q.r], ...(CANLI.includes(q.r) ? { canli: true } : {}), ...(EFK[q.r] ? { efk: EFK[q.r] } : {}), muzik: b.muzik };
+/* Yalnız bölüm aralarında okunan satırlar (2.1.2027): ara başı, bölüm sonu ve Karlı geçit. Levhaları ötekilerle ortak olduğu için ayrı tabloda durur; menüdeki Rivayet'e girmez */
+const ek = (r, q) => ({ ...EFEKT[r], a: S[r].a, b: S[r].b, ...(S[r].gd ? { gd: S[r].gd } : {}), r, ...q });
+export const EK = {
+  '9-0': ek('6-1', { t: "Rivayet gölde başlamaz. Gölden günlerce uzakta, bir uç kalesinde başlar.", ses: '9-0', alt: [[0, "Rivayet gölde başlamaz."], [2.3, "Gölden günlerce uzakta,\nbir uç kalesinde başlar."]], sn: 7.5 }),
+  '12-4': ek('2-1', { t: "O gece kapı daha uzaktı. Ama ikisi de artık nereye yürüdüğünü biliyordu.", ses: '12-4', alt: [[0, "O gece kapı daha uzaktı."], [2.2, "Ama ikisi de artık\nnereye yürüdüğünü biliyordu."]], sn: 6.7 }),
+  '14-1': ek('13-1', { t: "Adadan sonra yol dağa vurdu. O yıl Nemrut’un karı erken inmiş, geçidi kapamıştı. Kar bir yakaya yağınca öbürüne de yağar. Aragon bir yanda yürüdü, Meri öbür yanda.", ses: '14-1',
+    alt: [[0, "Adadan sonra yol dağa vurdu."], [2.62, "O yıl Nemrut’un karı erken inmiş, geçidi kapamıştı."], [6.56, "Kar bir yakaya yağınca öbürüne de yağar."], [9.94, "Aragon bir yanda yürüdü, Meri öbür yanda."]], sn: 14.5, a: [.62, .3, .66], b: [.5, .42, .95], gz: [[0, .3], [6, .3], [10.5, .5], [15, .52]], prt: [1, .34] }),
+  '14-2': ek('12-3', { t: "Geçidin başında, fırtına tanrısı Teişeba’nın taş boğası beklerdi. Aragon onu yıktı, karı eliyle açtı. O gün karşı yakada da bir yol açıldı. İkisi birbirini gördü. Sesleri yetişmedi. Ama yol, artık yoldu.", ses: '14-2',
+    alt: [[0, "Geçidin başında, fırtına tanrısı\nTeişeba’nın taş boğası beklerdi."], [4.92, "Aragon onu yıktı, karı eliyle açtı."], [8.59, "O gün karşı yakada da bir yol açıldı."], [11.47, "İkisi birbirini gördü. Sesleri yetişmedi."], [14.98, "Ama yol, artık yoldu."]], sn: 18.3, a: [.36, .33, .74], b: [.5, .36, .95], gd: [.285, .3] })
+};
+const sec = (...a) => a.map(k => EK[k] || S[k]);
 /* Menüdeki Rivayet düğmesi: birinci bölümün sonuna kadar (XII Ada), 42 satır. XIII (kavuşma) oyunun gerçek finaline saklanır: o bölüm yapılınca eklenir */
 export const FINAL = RIVAYET.filter(b => b.no === 'XIII').flatMap(b => b.p.map(q => S[q.r]));
 export const KISA = Object.values(S).filter(q => !FINAL.includes(q));
 /* Açılış: göl ve ilk iki cümle */
 export const ACILIS = sec('1-1');
-/* Bölüm araları, oynanış sırasıyla. Her ara önce bir hatıra anlatır, son satırı hemen ardından oynanan yere bağlar:
-   6 Avlu'dan önce (kale düşer, ışık Aragon'u kaldırır), 1 tünele girerken (Aragon ve babası; tek yol, kestirme), 7 taş bekçiden önce,
-   2 taş bekçi yıkılınca (Meri, ilk bakış, ayrılık; Meri limana iner), 4 göl canavarından önce, 3 canavar gömülünce (göl susar, adada biri var), 5 adadan sonra (ada bölünür, bölüm biter) */
-export const ARA = { 6: sec('9-1', '9-2', '9-3', '9-5'), 1: sec('3-1', '3-2', '3-3', '9-6', '10-2'), 7: sec('10-3'), 2: sec('4-1', '4-3', '5-2', '5-3', '6-1', '10-7'), 4: sec('11-1'), 3: sec('11-3', '12-1'), 5: sec('12-2', '12-3') };
+/* Bölüm araları, oynanış sırasıyla (2.1.2027, DEVIR-NOTU). Hikâye sırası: kale, tünel ve aile, kralın kızı, göl, ada, Nemrut'un karı, kapı. Her ara önce bir hatıra anlatır,
+   son satırı hemen ardından oynanan yere bağlar; bir ara öncekinin bıraktığı yerden sürer:
+   6 Avlu'dan önce: kale düşer, ışık Aragon'u kaldırır. 1 tünele girerken: tabletteki ışık (ilk bakış, Meri'nin sureti), babasının bıraktığı tek yol.
+   7 taş bekçiden önce: Aragon'un çocukluğu ve yemini, mezar odası. 2 taş bekçi yıkılınca: Meri, ayrılık, suya inen mühür; Meri limana iner.
+   4 göl canavarından önce: canavar. 3 canavar gömülünce: göl susar, adada biri var. 5 adadan sonra, Karlı geçitten önce: ada bölünür, yol dağa vurur.
+   8 taş boğadan sonra, sonuç ekranından önce: karşı yakada açılan yol, kapının efsanesi; bölüm biter. */
+export const ARA = {
+  6: sec('9-0', '9-1', '9-2', '9-3', '9-5'),
+  1: sec('5-2', '5-3', '8-1', '9-6', '10-2'),
+  7: sec('3-1', '3-2', '3-3', '10-3'),
+  2: sec('4-1', '4-3', '6-3', '7-2', '7-3', '8-3', '10-7'),
+  4: sec('11-1'),
+  3: sec('11-3', '12-1'),
+  5: sec('12-2', '12-3', '14-1'),
+  8: sec('14-2', '2-1', '2-2', '12-4')
+};

@@ -156,3 +156,10 @@ export function filmSes(a,k=12){if(!ac)return;if(ac.state==='running'&&ORN[ESLE[
 /* gizli oda, ışık basamağı, tablet parçası */
 Object.assign(CAL,{kkapi(){n(110,60,1.3,.7,.7,'lowpass');for(let i=0;i<7;i++)n(900-i*70,240,.09,.16,1.2,'bandpass',.1+i*.11);for(const[i,f]of[523,784,1046].entries())o(f,f*1.003,1.1,.06,'sine',.25+i*.12)},kbas(){CAL.tas()},
  kparca(){for(const[i,f]of[659,880,1175,1568].entries())o(f,f*1.002,1.2,.085,'sine',i*.09);n(3600,1800,.25,.12,2)}});
+/* ---- film sesleri (2.1.2027): rivayet.js EFK ---- */
+const FE={},FC=new Set();
+export function filmEfekYukle(L){if(!ac)return;for(const ad of L)if(!CAL[ad]&&!FE[ad]){const y=FE[ad]={};coz('film/'+ad).then(b=>{y.b=b}).catch(()=>{delete FE[ad]})}}
+export function filmEfek(ad,v=1){if(!ac||ac.state!=='running')return;filmEfekSon={ad,t:performance.now()};if(CAL[ad]){cal(ad);return}const y=FE[ad];if(!y||!y.b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=y.b;g.gain.value=v;s.connect(g).connect(ana);const k={s,g};FC.add(k);s.onended=()=>FC.delete(k);s.start()}
+export function filmEfekKis(sn=.4){if(!ac)return;const t=ac.currentTime;for(const{s,g}of FC){g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sn);try{s.stop(t+sn+.02)}catch{}}FC.clear()}
+/* deneme: son çalan film sesi ve çalmakta olanların sayısı */
+let filmEfekSon=null;export const filmEfekDurum=()=>({son:filmEfekSon,cal:FC.size,var:Object.keys(FE).filter(k=>FE[k].b)});

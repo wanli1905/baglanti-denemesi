@@ -173,6 +173,14 @@ body.filmcik #hud,body.filmcik #tuslar,body.filmcik #giris{animation:filmac .7s 
 #harita #hrD{position:absolute;z-index:3;right:calc(24px + var(--sr));bottom:calc(14px + var(--sb)*.6);display:flex;gap:14px}#harita #hrD button{position:static;white-space:nowrap}
 #harita.gir #hrS{animation:hrz .9s cubic-bezier(.2,.7,.2,1)}#harita.gir .dr{animation:hrd .45s calc(.25s + var(--i)*.09s) backwards}#harita.gir :is(#hrB,#hrG,#hrK){animation:hrd .5s .35s backwards}@keyframes hrz{from{transform:scale(1.12) translateX(2%);opacity:.2}}@keyframes hrd{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#harita *{animation:none!important}}
+/* eşik: filmden oyuna dört saniye; film altyazısı gibi kutusuz yazı, altta hafif karartı */
+#esik{position:fixed;inset:0;z-index:4;touch-action:none;color:#f7edd3}#esik[hidden]{display:none}
+#esik::before{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(0deg,rgba(8,5,3,.76),rgba(8,5,3,.52) 45%,rgba(8,5,3,0));opacity:0;transition:opacity .5s}
+#esik div{position:absolute;left:calc(24px + var(--sl));right:calc(24px + var(--sr));bottom:calc(max(6.5vh,var(--sb)) + 2.6vh);text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 14px rgba(0,0,0,.85)}#esik.ac::before,#esik.ac div{opacity:1}
+#esik p{margin:0;text-wrap:balance}#esikY{font-size:clamp(15px,4.1vh,22px);line-height:1.3;color:#f3dfae;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 12px rgba(0,0,0,.9)}#esikC{margin-top:.25em !important;font-size:clamp(17px,5.1vh,28px);line-height:1.3}
+body.esikte>div:not(#esik):not(#acilis):not(#cevir):not(#kopuk):not(#molaE):not(#sonuc):not(#giris){opacity:0!important;transition:opacity .35s!important;pointer-events:none!important}
+body.esikte #molaE{z-index:5}
+body.esikcik #hud,body.esikcik #tuslar{animation:filmac .55s backwards}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="tuslar" hidden>
@@ -197,7 +205,7 @@ body.filmcik #hud,body.filmcik #tuslar,body.filmcik #giris{animation:filmac .7s 
 <button class="guc dolu tas" id="mIyi" aria-label="İyileştir"><i class="ha"></i><img src="resim/tus/iyilestir.webp" alt="" draggable="false"><i class="or"></i><i class="iz"></i><b>İyileştir</b></button></div>
 <div id="es" aria-hidden="true"><img class="a" src="resim/yuz-aragon.webp" alt=""><img class="m" src="resim/yuz-meri.webp" alt=""></div>
 <div id="hud" hidden><img class="a" src="resim/yuz-aragon.webp" alt="Aragon"><img class="m" src="resim/yuz-meri.webp" alt="Meri"><div id="can"></div><div id="lam" role="img" aria-label="Meri’nin ışığı"><i></i><u></u></div><div id="es2"><img class="a2" src="resim/yuz-aragon.webp" alt="Aragon"><img class="m2" src="resim/yuz-meri.webp" alt="Meri"><span></span></div><div class="sg"><span id="hat"></span><button class="tas dolu" id="mola" aria-label="Mola"><i class="ha"></i><img src="resim/tus/mola.webp" alt="" draggable="false"><i class="or"></i><i class="iz"></i></button></div></div>
-<div id="boss"><span>Taş bekçi</span><div><i></i><u></u><u></u></div></div><div id="sifre" hidden></div><div id="goster" hidden></div><div id="gelen" hidden><canvas width="96" height="96"></canvas><span>Aragon gösteriyor</span></div><div id="guc"><div></div></div><div id="dusman"><div id="dc"></div></div><div id="yazi" role="status"></div>
+<div id="boss"><span>Taş bekçi</span><div><i></i><u></u><u></u></div></div><div id="sifre" hidden></div><div id="goster" hidden></div><div id="gelen" hidden><canvas width="96" height="96"></canvas><span>Aragon gösteriyor</span></div><div id="guc"><div></div></div><div id="dusman"><div id="dc"></div></div><div id="esik" hidden><div><p id="esikY"></p><p id="esikC"></p></div></div><div id="yazi" role="status"></div>
 <div id="giris"><div id="kutu"><h1>Meher Kapı<small>İki Yaka</small></h1><div id="ana"><p>Aragon sende. Meri, tabletinden yansıyan ışık olarak yanında.</p><div id="bekle"><span id="dolu"></span></div><button class="ana" id="basla" hidden>Avluya gir</button><button id="yolH" hidden>Yol haritası</button><button id="iki" hidden>İki telefonla oyna</button><button class="ana" id="ilk" hidden>Rivayeti aç</button><button id="rivayet" hidden>Rivayet</button><button id="anlati" aria-pressed="true" hidden>Anlatım sesi: Açık</button></div>
 <div id="ikiE" hidden><p id="ikiY" role="status">Biriniz oda açıp Aragon olur, öteki katılıp Meri olur.</p>
 <div id="ikiS"><button class="ana" id="odaAc">Oda aç, Aragon ol</button><button id="katilA">Katıl, Meri ol</button></div>
