@@ -11,12 +11,14 @@ const AYAK=[['kolL','onkolL','bilekL','elpL',1,1],['kolR','onkolR','bilekR','elp
 const SIFIR={by:0,pit:0,bel:0,boy:0,kaf:0,cen:0,kuy:0,rol:0,fz:0,fy:0,hz:0,hy:0,ba:0,yan:0};
 export class Kurt{
  constructor(sahne,z=0){this.z=z;this.dis=new THREE.Group();this.kok=new THREE.Group();this.dis.add(this.kok);sahne.add(this.dis);this.m=clone(M.kurt.scene);this.kok.add(this.m);this.K={};this.mal={};
-  this.m.traverse(o=>{if(o.isBone)this.K[o.name]=o;if(o.isMesh){const n=o.material.name;o.material=this.mal[n]=gravur({karakter:true,koyu:1.1,...({govde:{ton:[.88,.96,1.12],renk:0xbda98a,ek:TUY},cene:{renk:0xc9b696,ek:'if(vBag.y>.775)diffuseColor.rgb*=.4;'},dil:{renk:0xc08080,bordo:1},goz:{renk:0xffe9c8,ton:[1.3,.8,.2],bordo:.1,parla:.35}}[n]||{renk:0xfff8e8})});o.castShadow=n==='govde';o.receiveShadow=true;o.frustumCulled=false}});
+  this.m.traverse(o=>{if(o.isBone)this.K[o.name]=o;if(o.isMesh){const n=o.material.name;o.material=this.mal[n]=gravur({karakter:true,koyu:1.1,...({govde:{ton:[.88,.96,1.12],renk:0xbda98a,ek:TUY},cene:{renk:0xc9b696,ek:'if(vBag.y>.775)diffuseColor.rgb*=.4;'},dil:{renk:0xc08080,bordo:1},goz:{renk:0xffe9c8,ton:[1.3,.8,.2],bordo:.1,parla:.35}}[n]||{renk:0xfff8e8})});o.castShadow=n==='govde';o.receiveShadow=true;o.frustumCulled=false}});this.kr=-1;
   this.dis.updateMatrixWorld(true);this.r={};for(const n in this.K){this.r[n]=this.K[n].getWorldPosition(v3());this.K[n].userData.y=this.K[n].position.clone()}
   this.sifirla()}
  sifirla(){this.p={...SIFIR,by:-.33,boy:.5,kaf:.2,fz:.24,hz:.12};this.f=0;this.aci=-Math.PI/2;this.hv=0;this.kizil=0}
+ /* 0 avlu kurdu, 1 kar kurdu, 2 ak kurt: aynı beden, kürkü kar rengi; ak kurt iri */
+ kar(v){if(this.kr===v)return;this.kr=v;const g=this.mal.govde;g.color.set([0xbda98a,0xd9dde4,0xffffff][v]);g.userData.u.uTon.value.set(...[[.88,.96,1.12],[.98,1.06,1.20],[1.22,1.26,1.34]][v]);g.userData.u.uKoyu.value=[1.1,.82,.62][v];this.kok.scale.setScalar([1,.96,1.30][v]);this.mal.goz.userData.u.uTon.value.set(...(v===2?[.55,1.0,1.5]:[1.3,.8,.2]))}
  dunyaDon(b,aci,q0){b.parent.getWorldQuaternion(Q[1]);Q[2].copy(q0).multiply(Q[3].setFromAxisAngle(X,aci));b.quaternion.copy(Q[1].invert().multiply(Q[2]));b.updateMatrixWorld(true)}
- guncelle(e,dt,t,a){const bz=e.d==='don';this.buz=(this.buz||0)+((bz?1:0)-(this.buz||0))*Math.min(1,dt*12);if(bz){t=this.t0??=t;dt=0}else this.t0=undefined;const K=this.K,r=this.r,d=e.d,s=e.st,p=this.p;let H={...SIFIR},hz=10;const v=e.vx*e.yon,av=Math.abs(e.vx);this.hv+=(v-this.hv)*Math.min(1,dt*12);const h=Math.abs(this.hv),yer=d==='yer'||d==='dinlen';
+ guncelle(e,dt,t,a){const bz=e.d==='don';this.buz=(this.buz||0)+((bz?1:0)-(this.buz||0))*Math.min(1,dt*12);if(bz){t=this.t0??=t;dt=0}else this.t0=undefined;const K=this.K,r=this.r,d=e.d,s=e.st,p=this.p;let H={...SIFIR},hz=10;const v=e.vx*e.yon,av=Math.abs(e.vx);this.hv+=(v-this.hv)*Math.min(1,dt*12);const h=Math.abs(this.hv),yer=d==='yer'||d==='dinlen'||d==='kork';
   if(d==='bekle'){H={...H,by:-.33,boy:.55,kaf:.25,fz:.24,hz:.12,kuy:.3};}
   else if(d==='ulu'){const u=e.no?0:Math.sin(Math.PI*sik(s/1.25));H={...H,by:.02,boy:-.75*u,kaf:-.75*u,cen:.42*u+.05,pit:-.10*u,kuy:-.2,hz:.05};hz=8}
   else if(d==='hazir'){const u=sik(s/e.T.hazir);H={...H,by:-.15-.04*u,pit:.10,boy:.38,kaf:-.42,cen:.30+.12*Math.sin(t*34)*u,kuy:-.35,fz:.10,hz:.14,bel:-.12};hz=13}

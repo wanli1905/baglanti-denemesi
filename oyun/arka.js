@@ -12,10 +12,11 @@ function boya(o,bas,boy,esin=0){const m=gravur(o),v=new THREE.Vector4(bas,boy,0,
    {vec3 y0=instanceMatrix[3].xyz;float h=max(0.,position.y),e=sin(uZaman*1.3+y0.x*.55+y0.z*.3)+.45*sin(uZaman*3.1+y0.x*2.1+position.x*3.);transformed.x+=e*h*h*${esin.toFixed(4)};transformed.z+=.5*e*h*h*${esin.toFixed(4)};}`)}}
  return m}
 /* dağın yeri: x orta, pay kameranın hızının ne kadarıyla geldiği, y su yüzü, z kıyısı, sis, bul uzak bulanıklığı, x1 bundan önce duvarlar kapatır */
-const SAHNE={avlu:{x:40,pay:.80,y:-9,z:-74,sis:[50,125],bul:.34,x1:14},yol2:{x:525,pay:.78,y:SUY,z:-76,sis:[56,120],bul:.34},gol:{x:217,pay:.55,y:SUY,z:-76,sis:[56,120],bul:.34},ada:{x:257,pay:.55,y:SUY,z:-76,sis:[34,92],bul:.45}};
+const SAHNE={avlu:{x:40,pay:.80,y:-9,z:-74,sis:[50,125],bul:.34,x1:14},yol2:{x:525,pay:.78,y:SUY,z:-76,sis:[56,120],bul:.34},gol:{x:217,pay:.55,y:SUY,z:-76,sis:[56,120],bul:.34},ada:{x:257,pay:.55,y:SUY,z:-76,sis:[34,92],bul:.45},
+ yol3:{x:1005,pay:.84,y:-7.5,z:-66,sis:[40,110],bul:.30},boga:{x:1163,pay:.55,y:-7.5,z:-66,sis:[40,110],bul:.34}};
 export class Arka{
  constructor(S,gol){this.S=S;this.g={};for(const k in SAHNE){const g=this.g[k]=new THREE.Group();g.visible=false;S.s.add(g)}this.yer=null;
-  const KAR=`{float kn=sin(vBag.x*1.7+sin(vBag.z*1.3)*1.4)*.5+sin(vBag.x*4.3+vBag.z*3.1)*.28+sin(vBag.y*6.+vBag.x*2.2)*.2;float ks=smoothstep(4.6,9.5,vBag.y+kn*1.7)*smoothstep(.16,.46,N.y+kn*.10+smoothstep(9.,17.,vBag.y)*.20);vec3 kk=mix(vec3(.50,.61,.76),vec3(1.,.985,.95),smoothstep(.26,.60,t))*mix(vec3(1.),mix(uGk*1.25,uGs,smoothstep(.2,.55,t)),.55);son=mix(son,mix(kk,mur,m*.42),ks*.94);}`,
+  const KAR=`{float kn=sin(vBag.x*1.7+sin(vBag.z*1.3)*1.4)*.5+sin(vBag.x*4.3+vBag.z*3.1)*.28+sin(vBag.y*6.+vBag.x*2.2)*.2;float ks=smoothstep(4.6-7.*uKarO,9.5-6.5*uKarO,vBag.y+kn*1.7)*smoothstep(.16-.14*uKarO,.46-.10*uKarO,N.y+kn*.10+smoothstep(9.,17.,vBag.y)*.20);vec3 kk=mix(vec3(.50,.61,.76),vec3(1.,.985,.95),smoothstep(.26,.60,t))*mix(vec3(1.),mix(uGk*1.25,uGs,smoothstep(.2,.55,t)),.55);son=mix(son,mix(kk,mur,m*.42),ks*.94);}`,
    OT=`{float yn=sin(vDP.x*.9+1.5*sin(vDP.z*.7))*sin(vDP.y*1.6+vDP.x*.5)*.5+.5;son=mix(son,son*vec3(.74,.88,.52),smoothstep(.45,.85,N.y)*smoothstep(.25,.6,yn)*.8);float su=smoothstep(.55,.05,vBag.y);son*=mix(1.,.62,su);}`;
   const ekle=(g,ad,mal,x,y,z,o=1,d=0)=>{const m=new THREE.Mesh(geo(ad),mal);m.position.set(x,y,z);m.rotation.y=d;Array.isArray(o)?m.scale.set(...o):m.scale.setScalar(o);m.updateMatrixWorld(true);g.add(m);return m};
   this.dm=boya({renk:0xcbbfae,ton:[.90,.98,1.12],son:KAR},56,120);this.dag=ekle(S.s,'uzak',this.dm,0,0,0);this.dag.frustumCulled=false;this.dag.visible=false;
@@ -47,6 +48,14 @@ export class Arka{
    const a=burun(g,33,y,-52,[.95,1.06,.95],-.08,true),b=burun(g,128,y,-56,[-1.1,.95,1],.10);
    orman(g,[[a,17,53,-49.5,-45.4,60,.66],[a,38,52,-53,-48,26,.62],[b,106,150,-53.5,-49.5,64,.68]],[[48.6,4.6,-11,1.12],[50.4,4.2,-12.2,1.22],[53.9,4.4,-11.4,1.05],[57.6,4.9,-12,1.16]]);
    const gl=S.s.children.find(p=>p.isMesh&&p.geometry.type==='PlaneGeometry'&&p.position.y===-9&&p.position.z===-78);if(gl){gl.material=boya({renk:0xd8c8aa,ton:[.50,1.02,1.10]},22,120);gl.material.vertexColors=false}}
+  {// Karlı geçit ve boğanın düzlüğü: aşağıda karlı ova ile göl, karşıda Nemrut; yakında karlı burunlar ve serviler
+   const ova=(g,x,w)=>{const X=Math.round(w/5),Z=16,p=new Float32Array((X+1)*(Z+1)*3),ix=[];for(let j=0;j<=Z;j++)for(let i=0;i<=X;i++){const a=(i/X-.5)*w,z=-8.6-(j/Z)**1.5*62,k=Math.sin(a*.11+z*.13)*.8+Math.sin(a*.27-z*.19+2)*.45+Math.sin(a*.06+1)*1.1;p.set([a,(z>-44?1:Math.max(0,1-(-44-z)/6))*(k+1.1)-(z<-46?.9:0)+(j===0?-.6:0),z],(j*(X+1)+i)*3);if(i<X&&j<Z){const q=j*(X+1)+i;ix.push(q,q+1,q+X+1,q+1,q+X+2,q+X+1)}}
+    const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(p,3));e.setIndex(ix);e.computeVertexNormals();const m=new THREE.Mesh(e,ovm);m.position.set(x,-7.4,0);g.add(m);const gl=new THREE.Mesh(new THREE.PlaneGeometry(w*1.3,60),glm);gl.rotation.x=-Math.PI/2;gl.position.set(x,-7.6,-76);g.add(gl)};
+   const ovm=boya({renk:0xd2c4a8,ton:[.96,.99,1.06]},14,80),glm=boya({renk:0xb9a98a,ton:[.46,.86,1.10]},30,120);ovm.vertexColors=glm.vertexColors=false;ovm.side=THREE.DoubleSide;
+   const g=this.g.yol3,y=-7.5;ova(g,1005,330);const a=burun(g,938,y,-44,[1.0,1.05,1],-.08,true),b=burun(g,1014,y,-50,[-.9,.72,1],.14),c=burun(g,1083,y,-43,[1.05,1.15,1],.10);
+   orman(g,[[a,918,962,-41.5,-37.5,50,.64],[b,994,1036,-47.5,-44,44,.60],[c,1062,1104,-40.5,-36.5,50,.66]],[[914,-6.3,-16,1.1],[917.4,-6.2,-18,1.25],[966,-6.1,-15.6,1.15],[1009,-6.2,-15,1.2],[1012.6,-6.3,-17,1.0],[1052,-6.2,-16,1.25],[1096,-6.1,-16.5,1.1]]);
+   const h=this.g.boga;ova(h,1163,200);const d=burun(h,1136,y,-42,[.95,1.0,.95],-.06),f=burun(h,1196,y,-45,[-.95,.9,1],.12,true);
+   orman(h,[[d,1116,1156,-39.5,-35.5,44,.62],[f,1176,1216,-42.5,-38.5,44,.62]],[[1149,-6.2,-15,1.2],[1178,-6.2,-16,1.15]])}
  }
  badem(g,x,y,z,o){const t=new THREE.Group();t.position.set(x,y,z);t.scale.setScalar(o);t.rotation.y=-.35;g.add(t);
   const gv=new THREE.Mesh(geo('bademg'),boya({renk:0xcdb294,ton:[1.06,.94,.84]},16,40));gv.castShadow=gv.receiveShadow=true;t.add(gv);
@@ -54,7 +63,7 @@ export class Arka{
   const p=geo('bademg').attributes.position,N=geo('bademg').attributes.normal,U0=[];for(let i=0;i<p.count;i++)if(p.getY(i)>1.74||p.getY(i)>1.28&&Math.abs(p.getX(i))>1.0)U0.push(i);
   const n=300,m=new THREE.InstancedMesh(geo('cicek'),boya({renk:0xf3ddd2,ton:[1.10,.94,.94],iki:true,son:'{float r=length(vBag);son=mix(son,mix(vec3(.93,.52,.58),vec3(1.,.90,.88),smoothstep(.015,.15,r))*(.62+.46*t),.88);}'},16,40,.0),n),q=new THREE.Object3D();
   for(let i=0;i<n;i++){const k=U0[(R()*U0.length)|0],u=.03+R()*.13;q.position.set(p.getX(k)+N.getX(k)*u,p.getY(k)+N.getY(k)*u+.02,p.getZ(k)+N.getZ(k)*u);q.rotation.set(R()*6.3,R()*6.3,R()*6.3);q.scale.setScalar(.62+R()*.62);q.updateMatrix();m.setMatrixAt(i,q.matrix)}m.castShadow=true;m.computeBoundingSphere();t.add(m)}
- guncelle(yol,oda,kam){const ad=oda===2?'gol':oda===3?'ada':oda||yol===1?null:yol===2?'yol2':'avlu',S=this.S;
+ guncelle(yol,oda,kam){const ad=oda===2?'gol':oda===3?'ada':oda===4?'boga':oda||yol===1?null:yol===2?'yol2':yol===3?'yol3':'avlu',S=this.S;
   if(ad!==this.yer){this.yer=ad;for(const k in this.g)this.g[k].visible=k===ad;const A=SAHNE[ad];S.odak.value=A?A.bul:.8;if(A){this.dag.position.set(A.x,A.y-.02,A.z);this.dm.userData.u.uSis.value.set(A.sis[0],A.sis[1],0,0)}}
   if(!ad){this.dag.visible=false;return}
   const A=SAHNE[ad],x=kam.position.x;this.dag.visible=!(x<A.x1);S.dag.visible=!this.dag.visible;this.dag.position.x=A.x+(x-A.x)*A.pay;const z=U.uSis.value.z;for(const v of SIS)v.z=z;

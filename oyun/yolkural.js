@@ -1,6 +1,6 @@
 // Bölüm sonlarına giden yollar: tünel (taş bekçiden önce, bulmaca ağırlıklı) ve göl kıyısı (canavardan önce, en uzun ve en zor).
 // Çizim yok; kural.js gibi iki telefonda da okunur. Sürü dalgaları suru.js'in tablosuyla aynı biçimdedir.
-import {YERLER,SINIR,gec} from './kural.js';
+import {YERLER,SINIR,gec} from './kural.js';import {GECIT,adim as gecitAdim} from './gecitkural.js';
 const sik=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 /* yer: ilk üç parça sırayla giriş, orta ve yüksek son düzlük; ara katlar kat.js'te. diken: yerden çıkan mızraklar (x orta, w en, f gecikme); gelgit: kabaran su, yalnız kayaların üstü kuru;
    kopru: yalnız ışıkta duran taşlar; run: ışıkta sırası görünen dikili taşlar, sırayla vurulunca kapı açılır;
@@ -28,11 +28,12 @@ export const YOLLAR={
    {x:487,al:[484.6,498.6],hak:2,ok:2,g:['eeeeoo','Beeeo'],yz:'Dev bir sürü başı! Kükremeden düşür.',yzm:'Dev bir sürü başı! Işık okunu ona sakla.'},
    {x:522.6,al:[520.2,535],hak:2,ok:2,g:['kkeeo','aeeoo','beeeeo'],yz:'Kurtlar ve taş erler birlikte geliyor.',yzm:'Kurtlar geliyor. Aragon’un arkasında kal.'},
    {x:546,al:[543.6,561.4],hak:2,ok:3,g:['eeeeoo','akkeo','eeeeooo'],yz:'Yıkık surun bekçileri.',yzm:'Yıkık surun bekçileri. Okçular çok, kubbeni kur.'},
-   {x:573.6,al:[571.2,589.4],hak:2,ok:3,g:['kkeeoo','aeeeo','Beeeeoo'],yz:'İskelenin önü. Gölün son bekçileri!',yzm:'İskelenin önü. Gölün son bekçileri!'}]}};
+   {x:573.6,al:[571.2,589.4],hak:2,ok:3,g:['kkeeoo','aeeeo','Beeeeoo'],yz:'İskelenin önü. Gölün son bekçileri!',yzm:'İskelenin önü. Gölün son bekçileri!'}]},
+ 3:GECIT};
 /* oynarken değişen yer parçaları: köprü taşı, kapı, itilen taş. Hepsi YERLER içinde durur, yüksekliği ya da yeri değişir */
 const DEG={};
 for(const n in YOLLAR){const Y=YOLLAR[n];for(const q of Y.yer)YERLER.push(q);
- const d=DEG[n]={kopru:Y.kopru.map(([x])=>[x-.88,x+.88,-99,undefined,2]),kapi:[Y.run.kapi-.45,Y.run.kapi+.45,-99],blok:[Y.blok.x-.78,Y.blok.x+.78,-99]};YERLER.push(...d.kopru,d.kapi,d.blok)}
+ const d=DEG[n]={kopru:Y.kopru.map(([x])=>[x-.88,x+.88,-99,undefined,2]),kapi:Y.run&&[Y.run.kapi-.45,Y.run.kapi+.45,-99],blok:Y.blok&&[Y.blok.x-.78,Y.blok.x+.78,-99]};YERLER.push(...d.kopru,...[d.kapi,d.blok].filter(Boolean))}   // Karlı geçitte rün, kapı ve itilen taş yok
 const SIN0=[SINIR[0],SINIR[1]];
 export const DIK={uyar:.55,vur:.62,in:1.15},GEL={uyar:1.5,vur:1.6,in:2.7};
 export const ITU=.70;   // taşı iterken aradaki kol boyu
@@ -40,23 +41,23 @@ export const ITU=.70;   // taşı iterken aradaki kol boyu
 export function iten(S,k,dt){if(!S||!S.n)return 0;const h=S.blok-(S.cb??S.blok);S.cb=S.blok;if(Math.abs(h)>1e-4&&Math.abs(h)<.6){S.cy=h>0?1:-1;S.ct=.25}else S.ct=(S.ct||0)-dt;
  if(!(S.ct>0)||k.d!=='yer')return 0;const x=S.blok-S.cy*.78,u=(x-k.x)*S.cy;if(u<-.1||u>1.1)return 0;k.itX=x;return S.cy}
 export const yeni=(n=0)=>{const Y=YOLLAR[n],S={n,t:0,ad:0,coz:0,hata:0,sira:[],blok:0,kapi:0,kopru:[],it:0,ipT:0};
- if(Y){const L=Y.run.xs.map((_,i)=>i);for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}S.sira=L;S.blok=Y.blok.x;S.kopru=Y.kopru.map(()=>0)}
+ if(Y){const L=(Y.run?.xs||[]).map((_,i)=>i);for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}S.sira=L;S.blok=Y.blok?.x??0;S.kopru=Y.kopru.map(()=>0)}
  uygula(S);return S};
 /* durumu yere işler: hangi taş basılır, kapı kapalı mı, itilen taş nerede; sınırlar */
-export function uygula(S){for(const n in DEG){const d=DEG[n],ac=+n===S.n,Y=YOLLAR[n];d.kopru.forEach((q,i)=>{q[2]=ac&&S.kopru[i]>.35?Y.kopru[i][1]:-99});d.kapi[2]=ac&&S.kapi<.9?9:-99;
+export function uygula(S){for(const n in DEG){const d=DEG[n],ac=+n===S.n,Y=YOLLAR[n];d.kopru.forEach((q,i)=>{q[2]=ac&&S.kopru[i]>.35?Y.kopru[i][1]:-99});if(d.kapi)d.kapi[2]=ac&&S.kapi<.9?9:-99;if(!d.blok)continue;
   const bx=ac?S.blok:Y.blok.x,tb=Y.yer.find(q=>bx>=q[0]&&bx<q[1])?.[2]??0;d.blok[0]=bx-.78;d.blok[1]=bx+.78;d.blok[2]=ac?tb+Y.blok.h:-99}
  const Y=YOLLAR[S.n];SINIR[0]=Y?Y.x0+.5:SIN0[0];SINIR[1]=Y?Y.x1-.5:SIN0[1]}
 /* rünün parlama sırası: ışık yanarken sıradaki taşlar tek tek parlar. Dönen: o an parlayan taşın numarası ya da -1 */
-export function parlayan(S,yanik){const Y=YOLLAR[S.n];if(!Y||S.coz||!(yanik>0))return -1;const N=S.sira.length,p=(S.t%(N*.62+1.1))/.62;return p<N&&p%1<.74?S.sira[p|0]:-1}
+export function parlayan(S,yanik){const Y=YOLLAR[S.n];if(!Y?.run||S.coz||!(yanik>0))return -1;const N=S.sira.length,p=(S.t%(N*.62+1.1))/.62;return p<N&&p%1<.74?S.sira[p|0]:-1}
 function yarala(a,y,olay){if(a.koru>0||['dus','kalk','asir','tutun','tirman','uyan'].includes(a.d))return;a.can--;a.itme=y*4.2;a.koru=1;a.vy=Math.max(a.vy||0,3.2);a.y+=.02;if(a.can<=0){a.can=0;gec(a,'dus');olay('dustu',a)}else{gec(a,'yara');olay('yara',a)}}
 /* bir adım; yalnız oyunu yürüten telefon çağırır. Dönen: 'cik' (yol bitti) */
-export function adim(S,a,m,g,dt,olay,{yanik=0,temiz=true}={}){const Y=YOLLAR[S.n];if(!Y)return;const t0=S.t;S.t+=dt;
+export function adim(S,a,m,g,dt,olay,{yanik=0,temiz=true,dalga=false,bit=0}={}){const Y=YOLLAR[S.n];if(!Y)return;const t0=S.t;S.t+=dt;if(S.n===3)gecitAdim(S,a,m,dt,olay,{yanik,temiz,dalga,bit});
  // ışık köprüsü
  Y.kopru.forEach(([x,y],i)=>{const ac=yanik>0&&Math.abs(m.x-x)<11,o=S.kopru[i],v=sik(o+(ac?dt*2.4:-dt*1.1));if(o<=.35&&v>.35)olay('ykopru',{x,y});S.kopru[i]=v});
  // kapı
- {const o=S.kapi;S.kapi=sik(o+(S.coz?dt/1.6:-dt));if(S.coz&&o===0)olay('ykapi',{x:Y.run.kapi,y:0})}
+ if(Y.run){const o=S.kapi;S.kapi=sik(o+(S.coz?dt/1.6:-dt));if(S.coz&&o===0)olay('ykapi',{x:Y.run.kapi,y:0})}
  // itilen taş
- {const B=Y.blok,sol=S.blok-.78,sag=S.blok+.78,yerde=a.d==='yer'&&Math.abs(a.y-(DEG[S.n].blok[2]-B.h))<.12;let y=0;
+ if(Y.blok){const B=Y.blok,sol=S.blok-.78,sag=S.blok+.78,yerde=a.d==='yer'&&Math.abs(a.y-(DEG[S.n].blok[2]-B.h))<.12;let y=0;
   if(yerde&&g.yon>0&&a.x>sol-ITU-.05&&a.x<sol+.02&&sag<B.sag-.001)y=1;else if(yerde&&g.yon<0&&a.x<sag+ITU+.05&&a.x>sag-.02&&sol>B.sol+.001)y=-1;
   // kol boyu geride durur, önce yere basıp yüklenir, sonra taş yürür
   if(y){const hx=(y>0?sol:sag)-y*ITU;a.vx=0;a.yon=y;a.x+=sik(hx-a.x,-dt*3,dt*3);if(Math.abs(hx-a.x)>.06)y=0}
@@ -71,10 +72,10 @@ export function adim(S,a,m,g,dt,olay,{yanik=0,temiz=true}={}){const Y=YOLLAR[S.n
  uygula(S);
  if(temiz&&a.x>Y.cik&&a.d==='yer')return 'cik'}
 /* Aragon kılıcını savurdu: önündeki rün taşına değdiyse sıraya bakılır */
-export function vurus(S,a,olay){const Y=YOLLAR[S.n];if(!Y||S.coz)return;let en=-1,u=9;Y.run.xs.forEach((x,i)=>{const d=(x-a.x)*a.yon;if(d>-.45&&d<1.55&&Math.abs(x-a.x)<u&&Math.abs(a.y)<1.5){u=Math.abs(x-a.x);en=i}});if(en<0)return;
+export function vurus(S,a,olay){const Y=YOLLAR[S.n];if(!Y?.run||S.coz)return;let en=-1,u=9;Y.run.xs.forEach((x,i)=>{const d=(x-a.x)*a.yon;if(d>-.45&&d<1.55&&Math.abs(x-a.x)<u&&Math.abs(a.y)<1.5){u=Math.abs(x-a.x);en=i}});if(en<0)return;
  if(S.sira.indexOf(en)<S.ad)return;   // yanmış taşa yeniden vurmak bozmaz
  if(en===S.sira[S.ad]){S.ad++;if(S.ad>=S.sira.length){S.coz=1;olay('yruncoz',{x:Y.run.xs[en],y:0,no:en})}else olay('yrun',{x:Y.run.xs[en],y:0,no:en,faz:S.ad})}
  else{S.ad=0;S.hata++;olay('yrunyok',{x:Y.run.xs[en],y:0,no:en})}}
 /* öteki telefona giden ve gelen durum */
-export const paket=S=>[S.n,Math.round(S.t*100)/100,S.ad,S.coz,Math.round(S.blok*100)/100,Math.round(S.kapi*100)/100,S.sira.length,...S.sira,...S.kopru.map(v=>Math.round(v*100)/100)];
-export function ac(S,p){if(p[0]!==S.n)return false;S.t=p[1];S.ad=p[2];S.coz=p[3];S.blok=p[4];S.kapi=p[5];const N=p[6];S.sira=p.slice(7,7+N);S.kopru=p.slice(7+N,7+N+S.kopru.length);uygula(S);return true}
+export const paket=S=>[S.n,Math.round(S.t*100)/100,S.ad,S.coz,Math.round(S.blok*100)/100,Math.round(S.kapi*100)/100,S.sira.length,...S.sira,...S.kopru.map(v=>Math.round(v*100)/100),...(S.n===3?[S.yv||0,Math.round((S.cig||0)*100)/100,S.isn||0]:[])];
+export function ac(S,p){if(p[0]!==S.n)return false;S.t=p[1];S.ad=p[2];S.coz=p[3];S.blok=p[4];S.kapi=p[5];const N=p[6];S.sira=p.slice(7,7+N);const o=7+N+S.kopru.length;S.kopru=p.slice(7+N,o);if(S.n===3){S.yv=p[o]|0;S.cig=p[o+1]||0;S.isn=p[o+2]|0}uygula(S);return true}
