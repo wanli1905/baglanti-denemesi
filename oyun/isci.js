@@ -10,6 +10,13 @@ const cevap = (veri, durum = 200) => new Response(JSON.stringify(veri), {
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
 });
 
+// Panelde ad elle yazılır: küçük harf, noktalı İ, tire ya da boşluk farkı sayılmaz.
+const duz = ad => ad.trim().replace(/[İıi]/g, 'I').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+const gizli = (env, ad) => {
+  const k = Object.keys(env).find(k => duz(k) === ad && typeof env[k] === 'string');
+  return k ? env[k].trim() : '';
+};
+
 export default {
   async fetch(istek, env) {
     if (new URL(istek.url).pathname !== '/baglanti') return new Response('Bulunamadı', { status: 404 });
@@ -20,11 +27,13 @@ export default {
     for (const [sinir, ad] of [[env.KISI_SINIR, kim], [env.TOPLAM_SINIR, 'hepsi']]) {
       if (!sinir || !(await sinir.limit({ key: ad })).success) return cevap({ hata: 'cok' }, 429);
     }
-    if (!env.TURN_KIMLIK || !env.TURN_ANAHTAR) return cevap({ hata: 'ayar' }, 503);
+    const kimlik = gizli(env, 'TURN_KIMLIK'), anahtar = gizli(env, 'TURN_ANAHTAR');
+    // yalnız eksik olanın adı söylenir, değer hiçbir zaman dönmez
+    if (!kimlik || !anahtar) return cevap({ hata: 'ayar', eksik: [!kimlik && 'TURN_KIMLIK', !anahtar && 'TURN_ANAHTAR'].filter(Boolean) }, 503);
     try {
-      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KIMLIK.trim()}/credentials/generate-ice-servers`, {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(kimlik)}/credentials/generate-ice-servers`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${env.TURN_ANAHTAR.trim()}`, 'content-type': 'application/json' },
+        headers: { authorization: `Bearer ${anahtar}`, 'content-type': 'application/json' },
         body: JSON.stringify({ ttl: OMUR }),
         signal: AbortSignal.timeout(4000),
       });
