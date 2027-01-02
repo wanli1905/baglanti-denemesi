@@ -1,7 +1,7 @@
 // Yetenek ağacının dövüşü. Oyunu yürüten telefon çağırır; sonuç olaylarla ötekine gider. Açık hamleler: agachal.js (AG).
 import {AG} from './agachal.js';
 import {gec,zemin,zirhAc,kalkanDus,onKalkan,gomulu,okVur,yarala,CAN} from './kural.js';
-const HAFIF={er:1,okcu:1,kurt:1,yilan:1},dev=q=>q.ad==='bekci'||q.ad==='canavar'||q.ad==='yok',sik=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const HAFIF={er:1,okcu:1,kurt:1,yilan:1},dev=q=>q.ad==='bekci'||q.ad==='canavar'||q.ad==='boga'||q.ad==='yok',sik=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 export const canli=q=>!['olu','bekle','ulu'].includes(q.d)&&!(q.d==='dog'&&q.st<.45)&&!gomulu(q)&&!dev(q);
 export const V={dalga:[]};   // yerden giden dalgalar
 export const sil=()=>{V.dalga.length=0};

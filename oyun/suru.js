@@ -1,16 +1,18 @@
 // Düşman sürüleri: dalgalar, taş erler, okçular, sürü başı, kalkanın üç işi. Çizim yok; kural.js gibi iki telefonda da okunur.
-import {zemin,gec,gectiMi,hedefSec,dusmanAdim,okVur,askT,T1,CAN,tamMi,tamOdul,gomulu,kalkanDus} from './kural.js';
+import {zemin,kurt,gec,gectiMi,hedefSec,dusmanAdim,okVur,askT,T1,CAN,tamMi,tamOdul,gomulu,kalkanDus} from './kural.js';
 const sik=(v,a=0,b=1)=>v<a?a:v>b?b:v,ras=(a,b)=>a+Math.random()*(b-a);
 /* er: yerden kalkan küçük taş asker; okcu: arkadan atar; bas: sürü başı (askerin dövüşünü yapar, ayrıca kükrer) */
 export const TUR={er:1,okcu:1,bas:1,yilan:1};
-/* er gövdesinin türleri (cins): 0 taş er, 1 kalkanlı (önden vurulmaz), 2 borucu (çalınca ötekiler hızlanır), 3 gölge er (yalnız ışıkta görünür).
+/* er gövdesinin türleri (cins): 0 taş er, 1 kalkanlı (önden vurulmaz), 2 borucu (çalınca ötekiler hızlanır), 3 gölge er (yalnız ışıkta görünür), 4 kaya yuvarlayan (geride durur, kaya salar).
    yilan: yerin altında gezer, çıkacağı yeri yarar, çıkar, bir süre açıkta kalır, yeniden dalar */
-export const KAL=1,BOR=2,GOLGE=3;
+export const KAL=1,BOR=2,GOLGE=3,YUV=4;
+/* kaya yuvarlayan er: eğilir, kaldırır, yuvarlar. Kaya SU.ok içinde cins 4 olarak gider, yerde yuvarlanır */
+export const YUVT={at:1.05,sur:1.5,ara:4.2},YUVR=.44,YUVH=6.2;
 export const ERT={hazir:.60,vurus:.17,dinlen:.80},OKT={hazir:1.05,vurus:.12,dinlen:1.25};
 export const YILT={hazir:.90,vurus:.24,dinlen:2.1},BORT={nefes:.95,sur:1.55,kiz:6,ara:9};
 /* aynı anda en çok iki düşman saldırır: avlu, yollar, tek ya da iki telefon, sürü başı kızmışken bile */
 export const ENCOK=2;
-const CANI={er:[4,5],okcu:[6,7],bas:[24,32],yilan:[9,12]},CINSCAN=[0,0,-1,0],DOG={er:.95,okcu:1.0,bas:1.15,yilan:.7};
+const CANI={er:[4,5],okcu:[6,7],bas:[24,32],yilan:[9,12]},CINSCAN=[0,0,-1,0,1],DOG={er:.95,okcu:1.0,bas:1.15,yilan:.7};
 /* yuvalar: her düşmanın gövdesi bellidir; ölen yuva bir sonraki dalgada yeniden kalkar */
 /* dalga ilerledikçe: daha dayanıklı, daha sık ve daha çabuk vururlar */
 export const zor=S=>(S.no>0?S.no:0)+(S.zb||0);
@@ -30,7 +32,7 @@ export const DALGA=[
  {x:86.6,al:[84.3,96.3],sart:'yazit',bek:1,hak:2,ok:2,g:['seo','erekk','bsreeoo']}];
 /* D: dalga tablosu (avlu ya da sonraki yollar), zb: zorluğun başladığı basamak */
 export const yeni=(D=DALGA,zb=0)=>({D,zb,no:-1,bit:0,t:0,gr:-1,ara:0,sonS:0,okS:1,okB:0,vurS:0,kiz:0,sin:0,ay:0,ok:[],okNo:0,bekT:0});
-const diri=q=>q.d!=='olu',saldiran=q=>q.d==='hazir'||q.d==='saldir'||q.d==='dinlen'&&q.tur==='ikili'&&(q.ad==='asker'||q.ad==='bas');
+const diri=q=>q.d!=='olu',saldiran=q=>q.d==='hazir'||q.d==='kaldir'&&q.st<YUVT.at||q.d==='saldir'||q.d==='dinlen'&&q.tur==='ikili'&&(q.ad==='asker'||q.ad==='bas');
 /* şu an saldıran ya da saldırmaya gelen düşman sayısı */
 export const vuran=E=>{let n=0;for(const q of E)if(diri(q)&&(saldiran(q)||q.izin))n++;return n};
 /* gölge er karanlıkta görünmez; ışık yanarken, üstünde ışık izi varken ya da sarsılmışken görünür */
@@ -40,11 +42,11 @@ export const kalan=E=>E.filter(q=>(TUR[q.ad]||q.sr)&&diri(q)).length;
 /* savaş alanı kişiyi içeride tutar; dışarıda kalan içeri girebilir ama çıkamaz */
 export function sinirla(S,k,taban){const D=S.no>=0?S.D[S.no].al:null;if(!D){const B=S.D[S.bit];k.sol=taban;k.sag=B?Math.max(B.al[1]-.35,k.x):undefined;return false}/* sıradaki sürü atlanamaz */ k.sol=Math.min(D[0]+.35,k.x);k.sag=Math.max(D[1]-.35,k.x);return true}
 /* asker ve kurt kendi yuvasından yeniden gelir: arkadan koşarak */
-function cagir(S,E,ad,x,rol,olay){const q=E.find((q,i)=>i<3&&q.ad===ad&&q.d==='olu');if(!q)return;const D=S.D[S.no],c=(ad==='kurt'?[9,12]:[20,27]).map(v=>Math.round(v*(1+.07*zor(S))));Object.assign(q,{x:sik(x,D.al[0]+.5,D.al[1]-.5),alan:[D.al[0]+.3,D.al[1]-.3],vx:0,itme:0,can:c[rol?1:0],en:c[rol?1:0],zirh:ad==='asker'?1:0,cat:0,agir:false,vurdu:true,bek:.8,isa:0,isaS:0,pat:0,ust:0,pes:0,sonra:0,hd:undefined,onc:'',kin:0,geriS:0,parS:0,fz:undefined,sr:1});q.y=zemin(q.x);q.T=ad==='asker'?T1:q.T;gec(q,ad==='kurt'?'ulu':'meydan');olay(ad==='kurt'?'kgordu2':'gordu',q)}
-const HARF={e:['er',0],s:['er',KAL],r:['er',BOR],g:['er',GOLGE],y:['yilan',0],o:['okcu',0],a:['asker',0],k:['kurt',0],b:['bas',0],B:['bas',0]};
+function cagir(S,E,ad,x,rol,olay,cins=0){const q=E.find((q,i)=>(i<3||q.kar)&&q.ad===ad&&q.d==='olu'&&!!q.alfa===(ad==='kurt'&&cins===1));if(!q)return;const D=S.D[S.no],c=(ad==='kurt'?[9,12]:[20,27]).map(v=>Math.round(v*(1+.07*zor(S))*(q.alfa?1.9:q.kar?.72:1)));Object.assign(q,{x:sik(x,D.al[0]+.5,D.al[1]-.5),alan:[D.al[0]+.3,D.al[1]-.3],vx:0,itme:0,can:c[rol?1:0],en:c[rol?1:0],zirh:ad==='asker'?1:0,cat:0,agir:false,vurdu:true,bek:.8,isa:0,isaS:0,pat:0,ust:0,pes:0,sonra:0,hd:undefined,onc:'',kin:0,geriS:0,parS:0,fz:undefined,dag:0,sr:1});q.y=zemin(q.x);q.T=ad==='asker'?T1:q.T;gec(q,ad==='kurt'?'ulu':'meydan');olay(ad==='kurt'?'kgordu2':'gordu',q)}
+const HARF={e:['er',0],s:['er',KAL],r:['er',BOR],g:['er',GOLGE],y:['yilan',0],o:['okcu',0],a:['asker',0],k:['kurt',0],K:['kurt',1],v:['er',YUV],b:['bas',0],B:['bas',0]};
 const ek=(S,ad)=>ad==='bas'?zor(S)*3:Math.round(zor(S)*.6);
 function dogur(S,E,ad,x,rol,olay,cins=0){const q=E.filter(q=>q.ad===ad&&q.d==='olu'&&q.st>(ad==='bas'?0:2.2)).sort((a,b)=>b.st-a.st)[0];if(!q)return false;const D=S.D[S.no];
- Object.assign(q,{x:sik(x,D.al[0]+.5,D.al[1]-.5),alan:[D.al[0]+.3,D.al[1]-.3],vx:0,itme:0,can:CANI[ad][rol?1:0]+CINSCAN[cins]+ek(S,ad),en:CANI[ad][rol?1:0]+CINSCAN[cins]+ek(S,ad),cins,dnT:0,acik:0,geri:0,zirh:0,agir:false,vurdu:true,bek:ras(.3,1.3),isa:0,isaS:0,pat:0,ust:0,say:(Math.random()*3)|0,geriS:0,parS:0,pes:0,sonra:0,hd:undefined,onc:'',kin:0,izin:0,uc:0,vy:0,kS:cins===BOR?1.5:3.2,fz:undefined,sure:0});
+ Object.assign(q,{x:sik(x,D.al[0]+.5,D.al[1]-.5),alan:[D.al[0]+.3,D.al[1]-.3],vx:0,itme:0,can:CANI[ad][rol?1:0]+CINSCAN[cins]+ek(S,ad),en:CANI[ad][rol?1:0]+CINSCAN[cins]+ek(S,ad),cins,dnT:0,acik:0,geri:0,zirh:0,agir:false,vurdu:true,bek:ras(.3,1.3),isa:0,isaS:0,pat:0,ust:0,say:(Math.random()*3)|0,geriS:0,parS:0,pes:0,sonra:0,hd:undefined,onc:'',kin:0,izin:0,uc:0,vy:0,kS:cins===BOR?1.5:cins===YUV?1.1:3.2,fz:undefined,sure:0});
  q.y=zemin(q.x);q.yan=Math.random()<.5?-1:1;gec(q,'dog');olay(ad==='er'?'erdog':ad==='okcu'?'okcudog':ad==='yilan'?'yilandog':'basdog',q);return true}
 /* dalga yöneticisi: yalnız oyunu yürüten telefon çağırır */
 export function yonet(S,E,a,m,dt,olay,{rol=false,yazit=false}={}){
@@ -63,13 +65,13 @@ export function yonet(S,E,a,m,dt,olay,{rol=false,yazit=false}={}){
  else if(!can&&!(D.bek&&E[3].d!=='olu')){olay('surubit',{x:a.x,y:a.y,no:S.no,faz:S.no});S.no=-1;S.bit++;S.kiz=0;S.sin=0;return}
  duzen(S,E,D,a,m)}
 /* kim nerede duracak, sıra kimde: her yanda bir önde, ötekiler arkada bekler; çok olan yandan az olan yana geçilir */
-function duzen(S,E,D,a,m){const coklu=kalan(E)>1;for(const q of E){if(q.izin&&q.d!=='yer')q.izin=0;q.geri=q.cins===BOR&&coklu?1:0}   // vurulan, donan, düşen hakkını bırakır; borucu yalnız kalınca dövüşür
+function duzen(S,E,D,a,m){const coklu=kalan(E)>1;for(const q of E){if(q.izin&&q.d!=='yer')q.izin=0;q.geri=(q.cins===BOR||q.cins===YUV)&&coklu?1:0}   // vurulan, donan, düşen hakkını bırakır; borucu yalnız kalınca dövüşür
  const ayakta=E.filter(q=>q.ad==='er'&&q.d==='yer'&&q.h&&!q.geri);
  for(const h of new Set(ayakta.map(q=>q.h))){const L=ayakta.filter(q=>q.h===h),Y={1:[],[-1]:[]};for(const q of L)Y[q.yan].push(q);for(const y of[1,-1])Y[y].sort((a,b)=>(a.x-b.x)*y);
   const f=Y[1].length-Y[-1].length;if(Math.abs(f)>1){const y=f>0?1:-1,i=Y[y].findLastIndex(q=>q.cins!==KAL);if(i>=0){const q=Y[y].splice(i,1)[0];q.yan=-y;Y[-y].push(q)}}
   for(const y of[1,-1]){const uc=y>0?D.al[1]-h.x:h.x-D.al[0];Y[y].forEach((q,i)=>{q.sira=i;if(uc<1.5+.8*i)q.sira=i+4})}}
  // kılıçlı asker, sürü başı ve kurt da aynı haktan yer; bekleyen okçuya sıra açılır
- const hak=Math.min(ENCOK,D.hak);let v=vuran(E);S.ay=0;const ok=S.okB>.8&&E.some(q=>q.ad==='okcu'&&diri(q))?1:0;S.okB=Math.max(0,S.okB-.004);
+ const hak=Math.min(ENCOK,D.hak);let v=vuran(E);S.ay=0;const ok=S.okB>.8&&E.some(q=>(q.ad==='okcu'||q.cins===YUV)&&diri(q))?1:0;S.okB=Math.max(0,S.okB-.004);
  for(const q of E){const k=q.ad==='kurt';if(!k&&q.ad!=='asker'&&q.ad!=='bas')continue;if(q.d!=='yer'||q.bek>.06)continue;const u=Math.min(Math.abs(a.x-q.x),Math.abs(m.x-q.x));if(u>(k?4:3.4))continue;if(v<hak){v++;S.ay++}else q.bek=.15}
  if(v<hak-ok&&S.sonS<=0){const q=E.filter(q=>(q.ad==='er'&&!q.geri||q.ad==='yilan')&&q.d==='yer'&&q.h&&q.bek<=0&&!q.izin&&!['dus','kalk'].includes(q.h.d)).sort((a,b)=>Math.abs(a.x-a.h.x)-Math.abs(b.x-b.h.x))[0];if(q){q.izin=1;q.izT=0;S.sonS=S.kiz>0?.4:.78-.07*zh(S)}}
  const dolu=vuran(E)+S.ay>=hak;for(const q of E)q.kis=dolu&&!saldiran(q)?1:0}   // kis: sıra doluyken vurulunca karşı saldırıya kalkmaz
@@ -95,7 +97,9 @@ function erAdim(S,e,h,dt,olay,E){if(ortak(S,e,h,dt,olay,E))return;const m=h.x-e.
  if(e.cins===KAL){e.yan=m>0?-1:1;if(e.d==='yer'&&(m>0)!==(e.yon>0)){e.dnT+=dt;if(e.dnT>DONUS){e.dnT=0;e.yon=-e.yon;olay('kaldon',e)}}else e.dnT=0}
  if(e.d==='boru'){e.yon=m>0?1:-1;if(gectiMi(e,dt,BORT.nefes)){S.kiz=Math.max(S.kiz,BORT.kiz);olay('borucal',e)}if(e.st>BORT.sur){gec(e,'yer');e.kS=BORT.ara;e.bek=1}yuru(e,0,dt,olay);govde(e,h,dt);return}
  if(e.cins===BOR){e.kS-=dt;if(e.d==='yer'&&e.geri&&e.kS<=0&&S.kiz<=0&&u>1.6){gec(e,'boru');olay('boru',e);return}}
- if(e.d==='yer'){if(e.cins!==KAL)e.yon=m>0?1:-1;e.bek-=dt*hz;const hed=e.geri?sik(h.x+(m>0?-1:1)*(3.9+.3*Math.sin(S.t*1.3)),e.alan[0]+.2,e.alan[1]-.2):h.x+e.yan*(e.izin?1.02:e.sira>3?2.2+.5*(e.sira-4):1.75+.78*e.sira+.18*Math.sin(S.t*1.6+e.no*2.1)),f=hed-e.x,gecis=(e.x-h.x)*e.yan<.3;
+ if(e.d==='kaldir'){if(e.st<YUVT.at-.3)e.yon=m>0?1:-1;if(gectiMi(e,dt,YUVT.at-.27))olay('parilti',e);if(gectiMi(e,dt,YUVT.at)){const o={ad:'eok',cins:YUV,no:S.okNo=(S.okNo+1)%9999,kim:E.indexOf(e),x:e.x+e.yon*.6,y:e.y+1.2,vx:e.yon*YUVH,vy:0,t:0,dost:0};S.ok.push(o);olay('ekaya',o)}if(e.st>YUVT.sur){gec(e,'yer');e.kS=YUVT.ara;e.bek=1}yuru(e,0,dt,olay);govde(e,h,dt);return}
+ if(e.cins===YUV){e.kS-=dt*hz;if(e.d==='yer'&&ayak&&e.kS<=0&&S.okS<=0&&u>2.4&&u<9.5&&Math.abs(h.y-e.y)<1.4){if(vuran(E)+S.ay<ENCOK){e.izin=0;S.okS=.7;S.okB=0;gec(e,'kaldir');olay('ekaldir',e);return}S.okB+=dt}}
+ if(e.d==='yer'){if(e.cins!==KAL)e.yon=m>0?1:-1;e.bek-=dt*hz;const hed=e.geri?sik(h.x+(m>0?-1:1)*((e.cins===YUV?5.4:3.9)+.3*Math.sin(S.t*1.3)),e.alan[0]+.2,e.alan[1]-.2):h.x+e.yan*(e.izin?1.02:e.sira>3?2.2+.5*(e.sira-4):1.75+.78*e.sira+.18*Math.sin(S.t*1.6+e.no*2.1)),f=hed-e.x,gecis=(e.x-h.x)*e.yan<.3;
   hx=Math.abs(f)>.14?Math.sign(f)*Math.min(gecis?3.6:e.izin?3.5*hz:2.5*hz,Math.abs(f)*4):0;if(!ayak&&u<2.4)hx=-e.yon*1.5;
   if(e.cins===KAL){hx=sik(hx,-2.5,2.5);if((m>0)!==(e.yon>0))hx*=.25}else if(Math.abs(hx)>2.6&&!e.izin)e.yon=hx>0?1:-1;
   if(e.izin){e.izT+=dt;if(!ayak||e.izT>3.5)e.izin=0;else if(u<1.32&&Math.abs(h.y-e.y)<1.2&&S.vurS<=0&&(e.cins!==KAL||(m>0)===(e.yon>0))){S.vurS=.5;e.izin=0;e.yon=m>0?1:-1;gec(e,'hazir');e.vurdu=false;olay('erhazir',e)}}}
@@ -141,22 +145,27 @@ function yilanAdim(S,e,h,dt,olay,E){const kz=S.kiz>0?1.35:1,m=h.x-e.x,u=Math.abs
 export function adim(S,e,h,dt,olay,E){e.h=h;e.kz=S.kiz>0&&diri(e)?1:0;e.ad==='er'?erAdim(S,e,h,dt,olay,E):e.ad==='yilan'?yilanAdim(S,e,h,dt,olay,E):e.ad==='okcu'?okcuAdim(S,e,h,dt,olay,E):basAdim(S,e,h,dt,olay,E)}
 /* sürü başı düştü: kalanlar korkar, kaçar, biraz sonra dağılır */
 export function basDustu(S,E,olay){if(!E.some(q=>TUR[q.ad]&&diri(q)))return;S.sin=3.6;S.kiz=0;for(const q of E)if(TUR[q.ad]&&diri(q)&&!['yik','sersem','don','dog'].includes(q.d))gec(q,'kork');olay('sindi',{x:0,y:0,no:S.no})}
+/* Karlı geçidin kurtları: üç kar kurdu, bir ak kurt (alfa). E'nin sonuna eklenir; iki telefonda da aynı sırada */
+export const karKurtlari=u=>[kurt(u,1),kurt(u,1),kurt(u,0)].map((q,i)=>Object.assign(q,{kar:1,alfa:i===2?1:0,no:i===2?0:1,d:'olu',st:99,can:0}));
+/* ak kurt düştü: sürü korkar, kaçar, dağılır */
+export function alfaDustu(E,olay){let n=0;for(const q of E)if(q.ad==='kurt'&&q.kar&&!q.alfa&&diri(q)){q.dag=1;q.alan=[q.alan[0]-5,q.alan[1]+5];if(!['don','sersem'].includes(q.d))gec(q,'kork');n++}if(n)olay('surudag',{x:0,y:0})}
 /* ---- düşman okları ---- */
 export const OKH=12.5,OKTAM=.19;
 const onden=(k,o)=>Math.sign(o.vx)===-k.yon,kalkanda=k=>k.d==='kalkan'||k.d==='yar';
 /* K: bu telefonun karar verdiği kişi; A: Aragon (kalkanı ötekine de siper). E yalnız oyunu yürüten telefonda verilir. */
 export function okAdim(S,K,A,dt,olay,{E=null,kub=null,vur}={}){let j=0;
- for(const o of S.ok){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;let bit=o.t>1.5||o.bit;
+ for(const o of S.ok){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;const ky=o.cins===YUV;let bit=o.t>(ky?2.6:1.5)||o.bit;
+  if(ky){const g=zemin(o.x,o.y+.2)+YUVR;if(g<-50)o.vy-=15*dt;else if(o.y>g+.02)o.vy-=15*dt;else if(g>o.y+.5)bit=true;else{o.y=g;o.vy=0}}
   if(!bit&&kub&&!o.dost&&Math.abs(o.x-kub.x)<kub.r){bit=true;olay('okkalkan',{x:o.x,y:o.y-1.1,yon:-Math.sign(o.vx),no:o.no,ad:'kub'})}
   if(!bit&&o.dost&&E){for(const q of E){if(['olu','bekle','dog'].includes(q.d)||gomulu(q)||Math.abs(q.x-o.x)>.6||Math.abs(q.y+1-o.y)>1.1)continue;okVur(q,true,Math.sign(o.vx),olay,q.ad==='bas'||q.ad==='asker'?6:9);bit=true;olay('eokyok',o);break}}
   if(!bit&&!o.dost&&!o.durdu){
    // siper: kalkanın arkasına geçen ok kimseye değmez (karşı telefon kararı az sonra yollar)
    if(K!==A&&kalkanda(A)&&onden(A,o)&&Math.abs(o.x-A.x)<.5&&Math.abs(o.y-A.y-1.05)<1)o.durdu=1;
-   else if(Math.abs(o.x-K.x)<.44&&o.y>K.y+(K.d==='kacin'?-.2:.1)&&o.y<K.y+1.85&&!o.gecti){
-    if(kalkanda(K)&&(onden(K,o)||K.d==='kalkan')){if(K.d==='kalkan'&&K.st<OKTAM&&!K.kacele&&onden(K,o)){o.dost=1;o.t=0;const q=E&&E[o.kim],h=q&&q.d!=='olu'?Math.atan2(q.y+1.1-o.y,Math.max(1,Math.abs(q.x-o.x))):0;o.vx=K.yon*Math.cos(h)*OKH*1.7;o.vy=Math.sin(h)*OKH*1.7;K.kilis=Math.max(K.kilis||0,1.6);K.sars=K.st+.2;olay('oksektir',o)}
+   else if((ky?Math.abs(o.x-K.x)<.62&&K.y<o.y+.30&&K.y>o.y-1.6:Math.abs(o.x-K.x)<.44&&o.y>K.y+(K.d==='kacin'?-.2:.1)&&o.y<K.y+1.85)&&!o.gecti){
+    if(kalkanda(K)&&(onden(K,o)||K.d==='kalkan')){if(K.d==='kalkan'&&K.st<OKTAM&&!K.kacele&&onden(K,o)){o.dost=1;o.t=0;const q=E&&E[o.kim],h=q&&q.d!=='olu'?Math.atan2(q.y+1.1-o.y,Math.max(1,Math.abs(q.x-o.x))):0;o.vx=K.yon*(ky?9:Math.cos(h)*OKH*1.7);o.vy=ky?2.4:Math.sin(h)*OKH*1.7;K.kilis=Math.max(K.kilis||0,1.6);K.sars=K.st+.2;olay('oksektir',o)}
      else{bit=true;if(K.d==='kalkan')K.yon=-Math.sign(o.vx);K.sars=K.st+.24;K.itme=-K.yon*1.1;olay('okkalkan',{x:K.x,y:K.y,yon:K.yon,no:o.no,ad:'aragon'})}}
     else if(K.koru>0||['dus','kalk','asir','tutun','tirman'].includes(K.d)){o.gecti=1;if(K.d==='kacin')olay('siyrildi',K)}
-    else{bit=true;K.can--;K.itme=Math.sign(o.vx)*2.6;K.koru=.8;olay('eokyok',o);if(K.can<=0){K.can=0;gec(K,'dus');vur('dustu',K)}else{gec(K,'yara');vur('yara',K)}}}}
+    else{bit=true;K.can--;K.itme=Math.sign(o.vx)*(ky?4.4:2.6);K.koru=.8;olay('eokyok',o);if(K.can<=0){K.can=0;gec(K,'dus');vur('dustu',K)}else{gec(K,'yara');vur('yara',K)}}}}
   if(!bit)S.ok[j++]=o}
  S.ok.length=j}
 export const okSil=(S,no)=>{for(const o of S.ok)if(o.no===no)o.bit=1};

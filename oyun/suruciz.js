@@ -1,6 +1,6 @@
 // Sürünün görünüşü: taş erler (kalkanlı, borucu, gölge er), okçular, sürü başı, yer altı yılanı, kırılan taş parçaları, kaya dişleri, ışık taneleri. Kural yok.
 import * as THREE from 'three';
-import {Beden,sert,kalkanKur,parcali,ik} from './beden.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {gravur,U} from './gravur.js';import {M} from './sahne.js';import {Yay} from './yay.js';import {DALGA,ERT,OKT,ERS,OKS,YIS,YILT,BORT,KAL,BOR,GOLGE,gizli} from './suru.js';import {zemin,gomulu} from './kural.js';
+import {Beden,sert,kalkanKur,parcali,ik} from './beden.js';import {clone} from 'three/addons/utils/SkeletonUtils.js';import {gravur,U} from './gravur.js';import {M} from './sahne.js';import {Yay} from './yay.js';import {DALGA,ERT,OKT,ERS,OKS,YIS,YILT,BORT,YUV,YUVT,KAL,BOR,GOLGE,gizli} from './suru.js';import {zemin,gomulu} from './kural.js';
 const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),sik=(v,a=0,b=1)=>v<a?a:v>b?b:v,ic=(a,b,t)=>a+(b-a)*t,yum=u=>{u=sik(u);return u*u*(3-2*u)};
 const MT=new THREE.Matrix4(),M2=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=v3(),W=v3();
 /* taş er: bazalt; çatlakları ve göğüs yazısı uyanınca kızarır */
@@ -55,7 +55,7 @@ let PARD;const parilti=(s,en,boy,renk=0xff6a22)=>{if(!PARD){const c=document.cre
  const o=new THREE.Sprite(new THREE.SpriteMaterial({map:PARD,color:renk,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));o.scale.set(en,boy,1);o.visible=false;s.add(o);return o};
 class TasEr extends SuruBeden{
  constructor(s,no){super(s,AD('taser','asker'),[-.42,.30,-.16,.46,-.62,.12][no%6]);this.no=no;this.tarz='tas';for(const n in this.et)korVer(this.et[n].geometry);this.mal=null;this.kur((n,m)=>this.mal||=tasMal());this.boy=[.86,.92,.82,.95,.88,.90][no%6];this.dis.scale.setScalar(this.boy);this.a.ydur.time=no*.37;this.s=s;this.giz=0;this.ekler=[];this.bg=0}
- gizle(){if(this.kal)this.kal.visible=false;if(this.boru)this.boru.visible=false;if(this.goz)for(const q of this.goz)q.visible=false}
+ gizle(){if(this.kal)this.kal.visible=false;if(this.boru)this.boru.visible=false;if(this.goz)for(const q of this.goz)q.visible=false;if(this.kaya)this.kaya.visible=false}
  /* kalkanlının kalkanı ve borucunun borusu: gövdeye sonradan takılır */
  takim(e,dt,t){const c=e.cins,K=this.K,I=this.ileri;
   if(c===KAL&&!this.kal){this.kal=sert('askalkan',{renk:0xb9ae95,ton:[.86,.98,1.06],met:.12});this.kal.scale.setScalar(1.16);this.s.add(this.kal);this.ekler.push(this.kal)}
@@ -63,15 +63,20 @@ class TasEr extends SuruBeden{
   if(c===BOR&&!this.boru){this.boru=sert('boru',{renk:0xf0d5a0,ton:[1.22,.96,.56],met:.75});this.s.add(this.boru);this.ekler.push(this.boru);this.bq=new THREE.Quaternion();this.bq2=new THREE.Quaternion()}
   if(this.boru){const b=this.boru,v=c===BOR&&e.d!=='olu';b.visible=v&&!(e.d==='dog'&&e.st<.5);if(v){const cal=e.d==='boru',n=cal?yum(Math.min(e.st/.35,(BORT.sur-e.st)/.25)):0;this.bg+=(n-this.bg)*Math.min(1,dt*16);const g=this.bg,bas=W.set(0,0,0);K.Head.getWorldPosition(bas);bas.addScaledVector(I,.15);bas.y+=.03+(cal&&e.st>BORT.nefes-.05?.012*Math.sin(t*60):0);
    if(g>.02){V.copy(bas).addScaledVector(I,.24);V.y-=.05;V.z+=.02;ik(K.RightArm,K.RightForeArm,K.RightHand,V,g,AS);V.addScaledVector(I,.12);V.z+=.05;ik(K.LeftArm,K.LeftForeArm,K.LeftHand,V,g*.9,AS)}this.dis.updateMatrixWorld(true);
-   const y=I.x>=0?1:-1;this.bq.setFromEuler(EU.set(-.16,y*1.33,0,'YXZ'));this.bq2.setFromEuler(EU.set(.95,y*1.1,0,'YXZ'));b.quaternion.copy(this.bq2).slerp(this.bq,g);K.RightHand.getWorldPosition(b.position);V.set(0,0,-.26).applyQuaternion(b.quaternion);b.position.add(V);b.position.lerp(bas,g);b.scale.setScalar(1.02);b.children[0].material.userData.u.uParla.value=cal?.25*g+(e.st>BORT.nefes?.35:0):.02}}}
+   const y=I.x>=0?1:-1;this.bq.setFromEuler(EU.set(-.16,y*1.33,0,'YXZ'));this.bq2.setFromEuler(EU.set(.95,y*1.1,0,'YXZ'));b.quaternion.copy(this.bq2).slerp(this.bq,g);K.RightHand.getWorldPosition(b.position);V.set(0,0,-.26).applyQuaternion(b.quaternion);b.position.add(V);b.position.lerp(bas,g);b.scale.setScalar(1.02);b.children[0].material.userData.u.uParla.value=cal?.25*g+(e.st>BORT.nefes?.35:0):.02}}
+  // kaya yuvarlayan: yerden alır, başının üstüne kaldırır, salar
+  if(c===YUV&&!this.kaya){const q=sert('kaya2',{renk:0xb9ae95,ton:[.86,.98,1.06]}),m=q.children[0],g=m.geometry;g.computeBoundingBox();const s=g.boundingBox.getSize(v3()),o=g.boundingBox.getCenter(v3());m.scale.set(.86/s.x,.86/s.y,.86/s.z);m.position.copy(o).multiply(m.scale).negate();this.kaya=q;this.s.add(q);this.ekler.push(q)}
+  if(this.kaya){const k=this.kaya,v=c===YUV&&e.d==='kaldir'&&e.st<YUVT.at;k.visible=v;if(v){const u=yum((e.st-.18)/.52),f=yum((e.st-YUVT.at+.16)/.16);V.copy(this.dis.position).addScaledVector(I,ic(.62,.02,u)+.55*f);V.y+=ic(.36,2.02*this.boy,u)-.45*f;V.z+=.05;k.position.copy(V);k.rotation.z=-e.st*1.2*(I.x>=0?1:-1);const g=yum(e.st/.16);
+   for(const[y,z]of[['Right',.34],['Left',-.34]]){W.copy(V);W.z+=z;W.y-=.12;ik(K[y+'Arm'],K[y+'ForeArm'],K[y+'Hand'],W,g,AS)}this.dis.updateMatrixWorld(true)}}}
  guncelle(e,dt,t){const bz=e.d==='don';if(bz)dt=0;const s=e.st,d=e.d;let p=this.ortakPoz(e,t),eg=.10,hz=p?p[2]:16;this.takla=0;
   if(d==='dog'){const u=sik(s/.95);p=['ykalk',ic(.55,2.6,yum(u))];hz=30;this.yy0=-1.45*(1-yum(u*1.25))}
   else if(d==='hazir'){const u=sik(s/ERT.hazir),c=this.no%2;p=c?['ainis',ic(.06,.50,u**.6)]:['adil',ic(.10,.62,u**.6)];eg=-.14*Math.sin(Math.PI*u**.7);hz=18}
   else if(d==='saldir'){const u=sik(s/ERT.vurus),c=this.no%2;p=c?['ainis',ic(.50,.86,u)]:['adil',ic(.62,.95,u)];hz=40;eg=.24}
   else if(d==='dinlen'){const u=sik(s/ERT.dinlen),c=this.no%2;p=c?['ainis',ic(.86,1.5,u)]:['adil',ic(.95,1.7,u)];eg=.18*(1-u)}
   else if(d==='kork')eg=-.18;
+  else if(d==='kaldir'){const u=sik(s/.3),w=yum((s-.25)/.45),f=yum((s-YUVT.at+.18)/.22);eg=.95*yum(u)*(1-w)-.20*w*(1-f)+.45*f*(1-yum((s-YUVT.at-.1)/.3));hz=18}
   else if(d==='boru'){eg=s<BORT.nefes?-.16*yum(s/.5):.10;this.don=-.12*e.yon}
-  else if(d==='yer')this.don=.10*Math.sin(t*1.7+this.no);
+  if(d==='yer')this.don=.10*Math.sin(t*1.7+this.no);else if(d==='kaldir')this.don=0;
   this.durus(e,dt,t,{klip:p&&p[0],t:p?p[1]:0,hizli:hz,savas:.4,egil:eg});if(!['yik','don','dog'].includes(d))this.bak(e.bak,dt,t,.02,1.4);this.dis.position.y+=this.yy0;this.dis.updateMatrixWorld(true);this.isik(e,dt,t);
   const k=this.mal.userData.u.uKor,h=d==='hazir'?ic(.35,1.5,sik(s/ERT.hazir)):d==='saldir'?1.5:d==='dog'?1.3*(1-sik((s-.5)*2)):d==='boru'?ic(.3,1.2,sik(s/BORT.nefes)):e.kz?.9:.12;k.value+=(h-k.value)*Math.min(1,dt*12);
   const u=this.mal.userData.u,go=e.cins===GOLGE,gz=go&&gizli(e,this.yanik)?1:0,o=this.giz;this.giz=go?sik(o+(gz-o)*Math.min(1,dt*(gz?3.2:9))+(gz?dt*.2:-dt*.4)):0;u.uGiz.value=this.giz;u.uGol.value=go?1:0;if(go&&o>.5&&this.giz<=.5)this.acildi=1;if(go&&!this.goz){this.goz=[parilti(this.s,.15,.10),parilti(this.s,.15,.10)];this.ekler.push(...this.goz)}if(this.goz){const v=go&&d!=='olu'&&d!=='dog'&&this.giz>.05;this.K.Head.getWorldPosition(W);for(let i=0;i<2;i++){const q=this.goz[i];q.visible=v;if(v){q.position.copy(W).addScaledVector(this.ileri,.14);q.position.y+=.075;q.position.x+=i?.045:-.045;q.position.z+=.10;q.material.opacity=this.giz*(Math.sin(t*1.3+this.no*2)>.985?.1:.95)}}}this.takim(e,dt,t)}
@@ -155,6 +160,6 @@ export class SuruCiz{
    if(e.ad==='er'&&e.d==='olu'&&b.od&&b.od!=='olu'&&!uz){this.yig.at(b,this.parca,e.oy||1,e.uc?1.2:1);g=false}   // kırılma anı
    if(e.uc&&e.ad==='er')g=false;b.od=e.d;if(b.dis.visible!==g){b.dis.visible=g;if(!g&&b.gizle)b.gizle()}
    if(g){b.yanik=yanik;if(e.ad==='okcu'&&e.d==='olu'){const f=b.ortakPoz;b.ortakPoz=()=>['aol',Math.min(2.23,.1+e.st*1.9),22];b.guncelle(e,dt,t,oklar);b.ortakPoz=f}else b.guncelle(e,dt,t,oklar);if(b.acildi){b.acildi=0;cal&&cal('golge');sac&&sac.at('isik',e.x,e.y+1,.2,0,14)}else if(b.giz>.6&&sac&&Math.abs(e.vx)>1&&Math.random()<dt*7)sac.at('toz',e.x,e.y+.05,.1,-Math.sign(e.vx),2);if(e.d==='olu'&&e.ad!=='er')b.dis.position.y-=Math.max(0,e.st-(e.ad==='bas'?2.6:1.9))*1.1}}
-  for(const o of S.ok)if(!o.bit&&!o.durdu)oklar.koy(o.x,o.y,-.12,Math.atan2(o.vy,o.vx),o.dost?1.9:1.45,o.dost?.22:.17,o.dost?1:3,Math.min(1,o.t*30+.3));
+  for(const o of S.ok)if(!o.bit&&!o.durdu&&o.cins!==YUV)oklar.koy(o.x,o.y,-.12,Math.atan2(o.vy,o.vx),o.dost?1.9:1.45,o.dost?.22:.17,o.dost?1:3,Math.min(1,o.t*30+.3));
   this.kalkanUc(dt);this.yig.guncelle(dt);this.tn.guncelle(dt,t,kisi,al);this.dis.T=S.D;this.dis.guncelle(S.no,dt)}
 }

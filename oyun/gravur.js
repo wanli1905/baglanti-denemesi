@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 export const U={uPx:{value:3},uIsik:{value:new THREE.Vector4(0,-99,0,0)},uLamba:{value:[0,1,2].map(()=>new THREE.Vector4(0,-99,0,0))},uSis:{value:new THREE.Vector4(11.5,26,0,1)},uZaman:{value:0},uKam:{value:new THREE.Vector3()},uKal:{value:1},
  /* boya: uRk 0 yalnız mürekkep, 1 elle boyanmış; güneş ve gölge rengi, uzaklığın alt/üst rengi, karanlığın rengi, ıslaklık bölüme göre değişir */
- uRk:{value:1},uGs:{value:new THREE.Vector3(1,1,1)},uGk:{value:new THREE.Vector3(1,1,1)},uUzA:{value:new THREE.Vector3(.80,.735,.62)},uUzU:{value:new THREE.Vector3(.93,.885,.79)},uKrn:{value:new THREE.Vector3(.115,.088,.07)},uIslak:{value:0}};
+ uRk:{value:1},uGs:{value:new THREE.Vector3(1,1,1)},uGk:{value:new THREE.Vector3(1,1,1)},uUzA:{value:new THREE.Vector3(.80,.735,.62)},uUzU:{value:new THREE.Vector3(.93,.885,.79)},uKrn:{value:new THREE.Vector3(.115,.088,.07)},uIslak:{value:0},
+ /* kar: 0 yok, 1 her taşın üstü karla örtülü (Karlı geçit). Yalnız bölüm taşlarında, kişilerde değil */
+ uKarO:{value:0}};
 /* dövüş efektleri gravür değildir: ışık, duman ve taş dokusu (resim/efekt.webp). Hücre h: (0,1) kılıç ışığı, (1,1) patlama, (0,0) duman, (1,0) taş.
    Renk önceden çarpılmış yazılır: saydamlık azsa ışık eklenir, çoksa üstünü örter. Hedefin saydamlığı düşer: efektin üstüne mürekkep çizgisi basılmaz */
 export const EFD={value:null},EFG='uniform sampler2D ed;float dk(vec2 u,vec2 h){return texture2D(ed,(clamp(u,.012,.988)+h)*.5).x;}\n';
@@ -12,7 +14,7 @@ const BAS=`
 #define GRV
 varying vec3 vBag;varying vec3 vDN;varying vec3 vDP;
 uniform float uPx,uZaman;uniform vec4 uIsik;uniform vec4 uLamba[3];uniform vec4 uSis;uniform vec3 uKam;
-uniform float uBordo,uParla,uKoyu,uKarakter,uSacT,uKal,uRk,uIslak,uMet;uniform vec3 uGs,uGk,uUzA,uUzU,uKrn,uTon,uPr;
+uniform float uBordo,uParla,uKoyu,uKarakter,uSacT,uKal,uRk,uIslak,uMet,uKarO;uniform vec3 uGs,uGk,uUzA,uUzU,uKrn,uTon,uPr;
 float cizgiler(float c,float w){           // ekranda sabit sıklıkta, yüzeye yapışık çizgi
  float fw=max(fwidth(c),1e-6)*uPx;float l=log2(fw);float f=fract(l);float s=exp2(floor(l)+1.);
  float u=c/s;float k=floor(u);float d=abs(fract(u)-.5)*2.;          // 1: çizgi ortası
@@ -95,6 +97,9 @@ export function gravur({renk=0xffffff,map=null,bordo=0,parla=0,koyu=1,karakter=f
     vec3 yv=reflect(-B,normalize(N+vec3(.03*sin(vDP.x*17.+uZaman*1.3),0.,.03*sin(vDP.z*21.-uZaman))));vec3 su=mix(uUzA,uUzU,.5)*.34;
     for(int i=0;i<3;i++){vec3 q=uLamba[i].xyz-vDP;float d=length(q);su+=vec3(1.,.52,.16)*uLamba[i].w*pow(max(0.,dot(yv,q/d)),14.)*2.2/(1.+d*.18);}
     son=mix(son,su,sl*(.45+.45*pow(1.-ndv,2.)));}
+   if(uKarO>.01&&uKarakter<.5){float kn=sin(vDP.x*1.9+1.5*sin(vDP.z*1.4+vDP.y))*.5+sin(vDP.x*4.7+vDP.z*3.3+1.1*sin(vDP.x*2.3))*.27+sin(vDP.z*7.1-vDP.x*3.1+vDP.y*5.)*.13;
+    float ks=smoothstep(.34,.62,N.y+kn*.17)*uKarO;vec3 kr=mix(vec3(.47,.58,.76),vec3(1.,.99,.965),smoothstep(.14,.62,t));kr=mix(kr,kr*mix(uGk*1.18,uGs,smoothstep(.15,.55,t)),.45);
+    son=mix(son,mix(kr,vec3(.24,.29,.42),m*.17)+vec3(1.,.74,.38)*(sicak*.22+min(ates,1.1)*.30)*(1.-m*.5),ks*.96);}
    son=mix(son,uPr,uParla);
    `+son+`
    vec3 uzak=mix(vec3(.80,.735,.62),vec3(.93,.885,.79),clamp(.5+vDP.y*.05,0.,1.));uzak=mix(uzak,mix(uUzA,uUzU,clamp(.42+vDP.y*.045,0.,1.)),uRk);

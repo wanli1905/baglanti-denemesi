@@ -11,7 +11,7 @@ function parlaDoku(dik){const c=document.createElement('canvas');c.width=dik?32:
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;return t}
 export class KatCiz{
  constructor(S){this.S=S;this.yd=parlaDoku(0);this.dd=parlaDoku(1);this.b={};for(const n in KAT)this.b[n]=this.kur(+n,KAT[n]);this.ac(-1)}
- kur(n,Q){const S=this.S,L=[],A=[],tas=n===1?S.kaya:n===2?S.tas2:S.tas;
+ kur(n,Q){const S=this.S,L=[],A=[],tas=n===1?S.kaya:n>1?S.tas2:S.tas;
   const K=(...a)=>{const q=S.koy(...a);L.push(q);return q},ates=(x,y,z)=>{K('mangal',x,y,z,.95,x,S.tunc);S.ates(x,y+1.36,z);const a=S.alev[S.alev.length-1];A.push(a);a.p0=a.p.clone()};
   const isil=(x,y,z,w,h,map,o)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:o}));m.position.set(x,y,z);m.renderOrder=6;S.s.add(m);return m};
   for(const[a,b,h,t]of Q.yer){const w=b-a,x0=(a+b)/2;
