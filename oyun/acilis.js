@@ -80,6 +80,6 @@ export function acilisKur() {
   /* davet bağlantısıyla gelen ya da rivayeti görmüş olan doğrudan menüye düşer */
   const ac = () => { $('rivayet').hidden = ses.hidden = false };
   if (gor() || navigator.webdriver || window.ELLE || location.search.length > 1 || location.hash.length > 1) { ac(); return }
-  const dug = ['basla', 'oda', 'gol', 'yol1', 'yol2', 'iki'].map(d => [$(d), $(d).hidden]); for (const [d] of dug) d.hidden = true;
+  const dug = ['basla', 'yolH', 'iki'].map(d => [$(d), $(d).hidden]); for (const [d] of dug) d.hidden = true;
   $('ilk').hidden = false; $('ilk').onclick = () => { $('ilk').hidden = true; acilisOyna(() => { for (const [d, h] of dug) d.hidden = h; ac() }) }
 }

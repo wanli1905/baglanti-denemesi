@@ -31,9 +31,11 @@ export class Sahne{
   const FRIZ=`{float y=(vBag.y-2.62)/.74;float a=vBag.x/.74;if(N.z>.55&&y>0.&&y<1.&&uRk>.5){vec2 f=vec2(fract(a)-.5,y-.5);float r=length(f),an=atan(f.y,f.x);float yp=.27+.05*cos(an*8.);
  vec3 c=vec3(.13,.27,.55);if(r<yp)c=vec3(.93,.86,.70);if(r<.13)c=vec3(.62,.12,.12);if(r<.05)c=vec3(.90,.66,.24);float ke=abs(y-.5)*2.;if(ke>.80)c=vec3(.78,.50,.18);if(ke>.90)c=vec3(.56,.12,.12);
  float yp2=sin(vDP.x*3.1+1.7*sin(vDP.y*4.3))*sin(vDP.y*5.7+vDP.x*1.3)*.5+.5;float as=smoothstep(.80,.55,yp2)*.82;c*=mix(uGk,uGs,smoothstep(.1,.7,t))*(.30+.95*t);son=mix(son,mix(c,mur,m*.62),as);}}`,YOS=`{float yn=sin(vDP.x*2.1+1.5*sin(vDP.z*1.7))*sin(vDP.z*2.6+vDP.x*.8)*.5+.5+.15*sin(vDP.x*11.+vDP.y*13.);float ys=smoothstep(.30,.85,N.y)*smoothstep(.36,.66,yn)*uRk;son=mix(son,son*vec3(.66,.86,.46),ys*.75);}`;const T=(renk,ton,son='')=>gravur({renk,ton,son});
-  this.boya=new Map([[this.tas,{sur:T(0xd8c8aa,[1.07,.96,.83],FRIZ),kule:T(0xd8c8aa,[1.10,.93,.80]),sutun:T(0xd8c8aa,[.86,.98,1.14]),stel:T(0xc8bca4,[.74,.98,1.20]),zemin:T(0xd8c8aa,[1.05,.98,.88]),basamak:T(0xd8c8aa,[1.05,.98,.88]),kapi:T(0xd8c8aa,[1.12,.94,.84]),kaya1:T(0xd8c8aa,[1.0,1.0,.88],YOS),kaya2:T(0xd8c8aa,[1.0,1.0,.88],YOS),kaya3:T(0xd8c8aa,[1.02,.98,.90],YOS)}]]);this.alev=[];this.levha=[];this.toz=[];
+  this.boya=new Map([[this.tas,{sur:T(0xd8c8aa,[1.07,.96,.83],FRIZ),kule:T(0xd8c8aa,[1.10,.93,.80]),sutun:T(0xd8c8aa,[.86,.98,1.14]),stel:T(0xc8bca4,[.74,.98,1.20]),zemin:T(0xd8c8aa,[1.05,.98,.88]),basamak:T(0xd8c8aa,[1.05,.98,.88]),kapi:T(0xd8c8aa,[1.12,.94,.84]),kaya1:T(0xd8c8aa,[1.0,1.0,.88],YOS),kaya2:T(0xd8c8aa,[1.0,1.0,.88],YOS),kaya3:T(0xd8c8aa,[1.02,.98,.90],YOS)}]]);this.alev=[];this.levha=[];this.toz=[];this.par=[];this.kx=1e9;
  }
- koy(ad,x,y,z,o=1,d=0,mal=this.tas,golge=!['zemin','sur'].includes(ad)){mal=this.boya.get(mal)?.[ad]||mal;const g=new THREE.Group();M[ad].scene.traverse(q=>{if(q.isMesh){const m=new THREE.Mesh(q.geometry,mal);m.castShadow=golge;m.receiveShadow=true;g.add(m)}});g.position.set(x,y,z);g.rotation.y=d;Array.isArray(o)?g.scale.set(...o):g.scale.setScalar(o);this.s.add(g);g.updateMatrixWorld(true);return g}
+ koy(ad,x,y,z,o=1,d=0,mal=this.tas,golge=!['zemin','sur'].includes(ad)){mal=this.boya.get(mal)?.[ad]||mal;const g=new THREE.Group();M[ad].scene.traverse(q=>{if(q.isMesh){const m=new THREE.Mesh(q.geometry,mal);m.castShadow=golge;m.receiveShadow=true;g.add(m)}});g.position.set(x,y,z);g.rotation.y=d;Array.isArray(o)?g.scale.set(...o):g.scale.setScalar(o);this.s.add(g);g.updateMatrixWorld(true);this.par?.push(g);return g}
+ /* yalnız yakındaki parçalar çizilir: uzun bölüm yük getirmez. kendi görünürlüğü olanlar (kendi) karışmaz */
+ static yakin(L,kx,r=27){for(const g of L)g.visible=Math.abs(g.position.x-kx)<r}
  async kur(){const K=(...a)=>this.koy(...a),PI=Math.PI;
   // döşeme
   for(let i=0;i<4;i++)K('zemin',-6+6*i,0,0,1,0);K('zemin',18,0,0,1,0);K('zemin',24,1.2,0,[1,1,1],0);K('zemin',24,-2.1,-.12,[1,1,1],0,this.koyu);
@@ -82,12 +84,14 @@ export class Sahne{
   for(const x of[145.4,150.2,156.9]){K('mangal',x,0,-3.0,.95,x,this.tunc);this.ates(x,1.36,-3.0)}
   // Meri'nin ışık yolu: yalnız onun ayağının altında belirir
   this.iz2=Array.from({length:5},(_,i)=>{const x=65.8+i*1.5,u={uAc:{value:0}};const m=gravur({renk:0xf6ecd4,ekU:u,ek:`float hs=fract(sin(dot(floor(vDP*13.),vec3(12.98,78.23,37.7)))*43758.5);if(hs>uAc*1.05)discard;`,son:'son=mix(son,vec3(1.,.97,.88),.35+(1.-uAc)*.6);'});const g=this.koy('levha',x,KY,-.55,[.82,.5,.62],i,m,false);g.userData={u,x};g.visible=false;return g});
-  this.huzme();this.tozlar();this.cakil();return this}
+  this.huzme();this.tozlar();this.cakil();{const k=new Set([...this.levha,...this.iz2]);this.av=this.par.filter(g=>g.position.z>-14&&!k.has(g));this.par=null}return this}
 /* zemini doldur: döşemeye saçılmış irili ufaklı taş kırıkları */
  cakil(){const geo=new THREE.IcosahedronGeometry(1,1),p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.26*Math.sin(x*3.1+y*5.3+z*7.7)+.14*Math.sin(x*9.+z*4.-y*6.);p.setXYZ(i,x*k,y*k*.58,z*k)}
-  const yer=[];for(const[a,b,h]of YERLER){if(a>190&&a<228||b-a<2)continue;const n=Math.round((b-a)*2.3);for(let i=0;i<n;i++){const x=a+.3+R()*(b-a-.6),on=R()<.34,z=on?.8+R()*.8:-.95-R()**1.5*5.4,o=R()<.1?.16+R()*.1:.035+R()*.085;yer.push([x,h,z,o])}}
-  const q=new THREE.Object3D();this.ck=[[this.tas2,yer.filter(y=>y[0]<130||y[0]>170)],[this.kaya,yer.filter(y=>y[0]>=130&&y[0]<=170)]].map(([mal,L])=>{const m=new THREE.InstancedMesh(geo,mal,L.length);L.forEach(([x,h,z,o],i)=>{q.position.set(x,h+o*.22,z);q.rotation.set(R()*.5-.25,R()*6.3,R()*.5-.25);q.scale.set(o*(.8+R()*.6),o,o*(.8+R()*.6));q.updateMatrix();m.setMatrixAt(i,q.matrix)});
-   m.castShadow=m.receiveShadow=true;m.frustumCulled=false;this.s.add(m);return m})}
+  const yer=[];for(const[a,b,h,t]of YERLER){if(a>190&&a<228||b-a<2||t===0)continue;const n=Math.round((b-a)*2.3);for(let i=0;i<n;i++){const x=a+.3+R()*(b-a-.6),on=R()<.34,z=on?.8+R()*.8:-.95-R()**1.5*5.4,o=R()<.1?.16+R()*.1:.035+R()*.085;yer.push([x,h,z,o])}}
+  // 24 metrelik öbekler: kamera görmediğini çizmez
+  const q=new THREE.Object3D(),ob=new Map();for(const y of yer){const k=Math.floor(y[0]/24)*2+(y[0]>=130&&y[0]<=170?1:0);ob.has(k)?ob.get(k).push(y):ob.set(k,[y])}
+  this.ck=[...ob].map(([k,L])=>{const m=new THREE.InstancedMesh(geo,k%2?this.kaya:this.tas2,L.length);L.forEach(([x,h,z,o],i)=>{q.position.set(x,h+o*.22,z);q.rotation.set(R()*.5-.25,R()*6.3,R()*.5-.25);q.scale.set(o*(.8+R()*.6),o,o*(.8+R()*.6));q.updateMatrix();m.setMatrixAt(i,q.matrix)});
+   m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();this.s.add(m);return m})}
  /* grafik düzeyi: 1 yüksek, 0 düşük */
  kalite(v){for(const m of this.ck)m.visible=!!v;this.gun.shadow.mapSize.setScalar(v?1536:1024);if(this.gun.shadow.map){this.gun.shadow.map.dispose();this.gun.shadow.map=null}}
  ates(x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.5),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:U.uZaman,rk:U.uRk,f:{value:x}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -100,7 +104,7 @@ export class Sahne{
  huzme(){const g=new THREE.PlaneGeometry(1,1);this.hm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:U.uZaman,rk:U.uRk},vertexShader:'varying vec2 v;varying float f;void main(){v=uv;f=modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 v;varying float f;uniform float t,rk;void main(){float k=abs(v.x-.5)*2.;float a=(1.-k*k)*smoothstep(0.,.25,v.y)*smoothstep(1.,.7,v.y);float s=.6+.4*sin(v.x*26.+f*3.+t*.25)*sin(v.x*61.-t*.18);gl_FragColor=vec4(mix(vec3(1.,.965,.88),f>130.&&f<170.?vec3(.62,.84,1.):vec3(1.,.84,.52),rk),a*s*mix(.30,.34,rk));}'});
   for(const[x,y,z,w,h]of[[1.5,4.4,-5.4,2.2,11],[8.3,4.5,-3.2,1.8,10.5],[10.6,4.5,-5.8,1.3,11],[24,5,-5,2.2,11],[32,3.4,-4,3.2,14],[KAPI-1.4,KY+4,-2.4,2.4,11],[57,KY+4,-3.4,2.2,11],[69.5,KY+2,-.9,2.4,13],[149.6,4.6,-2.2,2.6,11],[155,4.8,-3.4,1.8,11]]){const m=new THREE.Mesh(g,this.hm);m.scale.set(w,h,1);m.position.set(x,y,z);m.rotation.z=-.62;m.renderOrder=3;this.s.add(m)}}
- tozlar(){const n=260,p=new Float32Array(n*3),f=new Float32Array(n);for(let i=0;i<n;i++){p.set([-8+R()*112,R()*9,-6+R()*8],i*3);f[i]=R()}
+ tozlar(){const n=380,p=new Float32Array(n*3),f=new Float32Array(n);for(let i=0;i<n;i++){p.set([-50+R()*154,R()*9,-6+R()*8],i*3);f[i]=R()}
   // gizli taşların yerinde asılı duran ışık tozu: dikkatli oyuncuya ipucu
   for(let i=0;i<60;i++){const l=LEVHA[i%LEVHA.length];p.set([l[0]+(R()-.5)*1.7,l[1]+(R()-.6)*.35,(R()-.5)*1.4],i*3);f[i]=2+R()}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('f',new THREE.BufferAttribute(f,1));
@@ -110,7 +114,7 @@ export class Sahne{
  zemin(){const n=this.yer||0;this.s.background.setRGB(...(U.uRk.value?RENK[n][n===1?'k':'a']:n===1?[.10,.078,.062]:[.90,.845,.73]))}
  /* f 0..1: gök kararır, ışık kısılır; ada sisle örtülür */
  firtina(f,ada){if(!ada){const A=RENK[2],B=RENK.f;for(const[u,q]of[[U.uGs,'gs'],[U.uGk,'gk'],[U.uUzA,'a'],[U.uUzU,'u'],[U.uKrn,'k']])u.value.set(...A[q].map((v,i)=>v+(B[q][i]-v)*f))}this.gun.intensity=3.05-1.15*f;this.hem.intensity=.62-.10*f;U.uSis.value.z=f*.52;for(const m of[this.gok,this.dag])m.material.uniforms.n.value=f;if(ada)this.dag.material.uniforms.k.value=.72;else this.dag.material.uniforms.k.value=.42}
- guncelle(t,kx,ky,kam){U.uZaman.value=t;const g=this.gun;const ax=Math.round(kx*4)/4;g.position.set(ax-9.5,ky+13.5,11.5);g.target.position.set(ax+1.5,ky+.6,-3.4);g.target.updateMatrixWorld();
+ guncelle(t,kx,ky,kam){U.uZaman.value=t;if(Math.abs(kx-this.kx)>2){this.kx=kx;Sahne.yakin(this.av,kx)}const g=this.gun;const ax=Math.round(kx*4)/4;g.position.set(ax-9.5,ky+13.5,11.5);g.target.position.set(ax+1.5,ky+.6,-3.4);g.target.updateMatrixWorld();
   this.gok.position.x=kam.x*.93+4;this.dag.position.x=this.yer>1?kam.x+6:kam.x*.80+9;
   const s=[...this.alev].sort((a,b)=>Math.abs(a.p.x-kx)-Math.abs(b.p.x-kx));for(let i=0;i<3;i++){const a=s[i];U.uLamba.value[i].set(a.p.x,a.p.y,a.p.z+.3,.55+.10*Math.sin(t*11+a.p.x)+.07*Math.sin(t*23.7+a.p.x*2))}
   for(const a of this.alev)a.m.quaternion.copy(kam.quaternion??a.m.quaternion)}

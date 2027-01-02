@@ -1,18 +1,18 @@
 // Avlunun haritası ve kuralları. Çizim yok; ileride iki telefonda aynı sonucu verebilsin diye ayrı durur.
 export const CAN=6,HIZ=4.3,YER=17,SICRA=6.7,ISIK_SURE=7,ISIK_SOGU=1.1;
-// [sol, sağ, üst] metre
-export const YERLER=[[-9,17.4,0],[17.4,18.6,.4],[18.6,19.8,.8],[19.8,27,1.2],[39,47,1.2],[47,65,4],[72.6,102.6,4],[138,164,0],[196.4,203.6,0],[203.6,205.4,0],[205.4,212.6,0],[212.6,214.4,0],[214.4,221.6,0],[228,284,0]];
+// [sol, sağ, üst, kalınlık, bayrak] metre (kalınlık ve bayrak: kat.js)
+export const YERLER=[[-17,17.4,0],[17.4,18.6,.4],[18.6,19.8,.8],[19.8,27,1.2],[39,47,1.2],[47,65,4],[72.6,102.6,4],[138,164,0],[196.4,203.6,0],[203.6,205.4,0],[205.4,212.6,0],[212.6,214.4,0],[214.4,221.6,0],[228,284,0]];
 export const GOL={x0:198.2,x1:219.8,y:0,p0:196.4,del:[[203.6,205.4],[212.6,214.4]]},BULUS={x0:243.4,x1:268.6,y:0,m:256};   // göl iskelesi, buluşma adası
 export const iskeleKir=v=>{for(const q of YERLER)if(q[0]===203.6||q[0]===212.6)q[2]=v?-99:0};
 export const ODA={x0:140.6,x1:160.4,y:0};                      // mezar odası
 export const LEVHA=[[29.6,1.2],[33,1.65],[36.4,1.45]],LG=.88;      // ışıkla beliren taşlar
 export const BUL={stel:76.3,kol:78.7,tas:83,yazit:86.2},TASH=2.5;   // zincirle kalkan taş ve yazıt
-export const KAPI=92.6,KY=4,SINIR=[-1.6,96.6],DUVAR=[64.3,73.2],UCUR=[65,72.6],DSURE=1.02,TSURE=.62,ASILI=1.92;   // duvarda koşma, tutunma
+export const KAPI=92.6,KY=4,SINIR=[-47.5,96.6],DUVAR=[64.3,73.2],UCUR=[65,72.6],DSURE=1.02,TSURE=.62,ASILI=1.92;   // duvarda koşma, tutunma
 let kim='';
 const sik=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 export const D={levha:[0,0,0],tas:0,coz:false};                                  // 0 görünmez, 1 basılabilir
 export function zemin(x,y=1e9){let u=-99;if(kim==='meri'&&x>=UCUR[0]-.1&&x<=UCUR[1]+.1&&4<=y+.45)return 4;   // Meri'nin yolu yalnız onu taşır
- for(const[a,b,h]of YERLER)if(x>=a&&x<b&&h<=y+.45)u=Math.max(u,h);
+ for(const[a,b,h,t]of YERLER)if(x>=a&&x<b&&(t===0?y<90&&h<=y+.3:h<=y+.45))u=Math.max(u,h);
  LEVHA.forEach(([m,h],i)=>{if(D.levha[i]>.35&&Math.abs(x-m)<LG&&h<=y+.25)u=Math.max(u,h)});return u}
 export const kisi=(ad,x)=>({ad,x,y:zemin(x),vx:0,vy:0,yon:1,d:'yer',st:0,can:CAN,koru:0,itme:0,coyote:0,sars:0,sogu:0,kSogu:0,guvenli:x,vurdu:null,sira:0});
 export const YARALI=.3,GUCLU2=.6;
@@ -44,6 +44,11 @@ export function kisiAdim(k,g,dt,olay){kim=k.ad;kisiAdim2(k,g,dt,olay);kim=''}
 export function tasAdim(dt,cek,kis,olay){const o=D.tas;D.tas=sik(o+(D.coz||cek?dt/1.35:-dt/1.5));if(o>0&&D.tas===0)olay('tasindi',{x:BUL.tas,y:KY});if(o<1&&D.tas===1)olay('taskalkti',{x:BUL.tas,y:KY});
  tasIt(kis,dt)}
 export function tasIt(kis,dt){if(D.tas<.76)for(const k of kis){const u=k.x-BUL.tas;if(k.y>3&&Math.abs(u)<1.1){k.x+=(u<0?-1:1)*Math.min(1.1-Math.abs(u),dt*7);k.vx=0}}}
+/* k'nin bastığı ince taş ya da geçici taş */
+const bastigi=k=>YERLER.find(([a,b,u])=>k.x>=a&&k.x<b&&Math.abs(u-k.y)<.02);
+export const ince=k=>bastigi(k)?.[3]===0;
+/* düşen kişi son sağlam bastığı kata döner; yer yoksa en yakın dolu zemine */
+function donus(k){k.x=k.guvenli;let h=zemin(k.x,(k.gy??1e6)+.1);if(h<-50)h=zemin(k.x);if(h<-50){let en=1e9,gx=k.x;for(const[a,b,u,t]of YERLER)if(t===undefined&&b-a>2&&u>-50){const x=sik(k.x,a+.5,b-.5),m=Math.abs(x-k.x);if(m<en){en=m;h=u;gx=x}}k.x=gx}k.y=h}
 function kisiAdim2(k,g,dt,olay){
  if(k.d==='uyan'){k.st+=dt*((g.yon||g.zip||g.vur)&&k.st>.7?1.9:1);k.vx=k.vy=k.itme=0;k.koru=1;if(k.st>3.2){gec(k,'yer');olay('uyandi',k)}return}
  if(k.d==='tutsak'||k.d==='boyun'||k.d==='sonvur'){k.vx=k.vy=k.itme=0;k.koru=1;if(k.d==='tutsak')k.st+=dt;return}
@@ -58,11 +63,12 @@ function kisiAdim2(k,g,dt,olay){
  k.tSogu=Math.max(0,(k.tSogu||0)-dt);k.dSogu=Math.max(0,(k.dSogu||0)-dt);
  if(k.d==='tutun'){k.st+=dt;k.vx=k.vy=k.itme=0;k.koru=Math.max(k.koru,.1);const D2=g.yon===k.yon;k.it=D2?(k.it||0)+dt:0;k.ter=g.yon===-k.yon?(k.ter||0)+dt:0;
   if(k.st>.14&&(g.zip||g.yuk||k.it>.2)){k.y0=k.y;k.x0=k.x;gec(k,'tirman');olay('tirman',k)}else if(g.kacin||g.asa||k.ter>.28){k.tSogu=.5;k.ter=0;gec(k,'hava');k.itme=-k.yon*1.5}return}
- if(k.d==='tirman'){k.st+=dt;const u=sik(k.st/TSURE),a=sik(u/.68),b=sik((u-.30)/.62);k.y=k.y0+ASILI*(a*a*(3-2*a));k.x=k.x0+k.yon*.62*b*b*(3-2*b);k.koru=Math.max(k.koru,.1);k.vx=0;if(u>=1){k.y=k.tepe;gec(k,'yer');k.guvenli=k.x+k.yon*.5}return}
+ if(k.d==='tirman'){k.st+=dt;const u=sik(k.st/TSURE),a=sik(u/.68),b=sik((u-.30)/.62);k.y=k.y0+ASILI*(a*a*(3-2*a));k.x=k.x0+k.yon*.62*b*b*(3-2*b);k.koru=Math.max(k.koru,.1);k.vx=0;if(u>=1){k.y=k.tepe;gec(k,'yer');k.guvenli=k.x+k.yon*.5;k.gy=k.y}return}
  if(k.d==='duvar'){k.st+=dt;const u=sik(k.st/DSURE);k.vx=k.yon*6.3;k.x+=k.vx*dt;const y0=k.y;k.y=k.dy0+.95*Math.sin(Math.PI*.80*u)-.10*u;k.vy=(k.y-y0)/dt;k.koru=Math.max(k.koru,.1);
   const bit=k.x<DUVAR[0]||k.x>DUVAR[1];if(g.zip&&k.st>.18){k.vy=5.6;k.dSogu=.7;gec(k,'hava');olay('duvarzip',k)}else if(u>=1||bit){k.vy=Math.max(-.6,Math.min(k.vy,1.5));k.dSogu=.7;gec(k,'hava')}return}
  k.st+=dt;k.koru=Math.max(0,k.koru-dt);k.sogu=Math.max(0,k.sogu-dt);k.kSogu=Math.max(0,k.kSogu-dt);k.siyr=Math.max(0,(k.siyr||0)-dt);k.artK=Math.max(0,(k.artK||0)-dt);k.tehT=Math.max(0,(k.tehT||0)-dt);k.itme*=Math.exp(-7*dt);
  const yer=zemin(k.x,k.y),yerde=k.y<=yer+.001&&k.vy<=0;k.coyote=yerde?.1:Math.max(0,k.coyote-dt);let hx=0;
+ if(g.asa&&yerde&&k.d==='yer'&&bastigi(k)?.[3]===0){k.y-=.33;k.vy=-1.2;k.coyote=0;k.tSogu=.45;gec(k,'hava')}   // çubuk aşağı: ince taştan iner
  const vs=VS[k.d];
  if(k.d==='yer'||k.d==='hava'){hx=g.yon*HIZ*(k.hiz||1)*(k.d==='yer'?kat(k,.80,1.05,1.13,1.19):1);if(g.yon)k.yon=g.yon}
  if(yerde)k.hk=k.hvN=0;k.sonT=Math.max(0,(k.sonT||0)-dt);
@@ -99,22 +105,25 @@ function kisiAdim2(k,g,dt,olay){
  let nx=k.x+(k.vx+k.itme)*dt;nx=sik(nx,k.sol??SINIR[0],k.sag??SINIR[1]);
  if(k.y>3&&D.tas<.76){const L=BUL.tas-1.1,R=BUL.tas+1.1;if(k.x<=L+.001&&nx>L){nx=L;k.vx=0;k.itme=0}else if(k.x>=R-.001&&nx<R){nx=R;k.vx=0;k.itme=0}}
  const h=zemin(nx,k.y);                       // önünde duvar gibi yüksek taş varsa dur
- let duv=-99;for(const[a,b,u]of YERLER)if(nx>=a&&nx<b)duv=Math.max(duv,u);
+ let duv=-99,tt=true,ic=-99;for(const[a,b,u,t,f]of YERLER){if(nx<a||nx>=b||u<-50)continue;
+  if(t===undefined||t>0&&k.y+1.7>u-t){if(u>duv){duv=u;tt=!(f&1)}}
+  else if(k.d==='hava'&&g.yuk&&(k.x<a||k.x>=b)&&u>k.y+1.1&&u<k.y+(k.vy>0?3.4:2.12))ic=Math.max(ic,u)}   // üst kat: çubuk yukarıdayken kenarına tutunulur, yoksa altından geçilir
+ if(duv<=k.y+.46&&ic>-50)duv=ic;
  if(duv>k.y+.46){const y=nx>k.x?1:-1;
-  if(k.d==='hava'&&k.tSogu<=0&&k.vy<3.6&&(g.yon===y||k.vx*y>.5)&&k.y+2.12>=duv&&k.y+1.1<=duv){let kn=nx;for(const[a,b,u]of YERLER)if(nx>=a&&nx<b&&u===duv)kn=y>0?a:b;k.yon=y;k.tepe=duv;k.kenar=kn;k.x=kn-y*.32;k.y=duv-ASILI;k.vx=k.vy=k.itme=0;k.it=0;k.ter=0;gec(k,'tutun');olay('tutun',k);return}
+  if(tt&&k.d==='hava'&&k.tSogu<=0&&k.vy<3.6&&(g.yon===y||k.vx*y>.5)&&k.y+2.12>=duv&&k.y+1.1<=duv){let kn=nx;for(const[a,b,u]of YERLER)if(nx>=a&&nx<b&&u===duv)kn=y>0?a:b;k.yon=y;k.tepe=duv;k.kenar=kn;k.x=kn-y*.32;k.y=duv-ASILI;k.vx=k.vy=k.itme=0;k.it=0;k.ter=0;gec(k,'tutun');olay('tutun',k);return}
   nx=k.x;k.vx=0;k.itme=0}
  k.x=nx;
  if(g.yuk&&k.d==='hava'&&k.dSogu<=0&&k.st>.1&&k.x>DUVAR[0]&&k.x<DUVAR[1]&&Math.abs(k.vx)>2&&k.vy<4.6&&k.vy>-4&&zemin(k.x)<-50&&k.y>3.2&&zemin(k.x+k.yon*1.2)<-50){k.dy0=k.y;gec(k,'duvar');olay('duvar',k);return}
  if(g.birak&&k.vy>5&&k.d==='hava')k.vy=5;   // kısa basış kısa zıplar
  if(k.d==='dalis'&&!k.indi){if(k.st<.13)k.vy=.0001;else k.vy=Math.min(k.vy,-14);if(k.y<=h+.02&&k.st>=.13){k.y=h;k.vy=0;k.indi=1;k.st=0;olay('carp',k)}}
- if(k.y>h+.001||k.vy>0){k.vy-=YER*dt*(k.vy<0?1.15:1);k.y+=k.vy*dt;if(k.d==='yer'&&k.y>h+.05&&k.vy<-1.2)gec(k,'hava');
+ if(k.y>h+.001||k.vy>0){k.vy-=YER*dt*(k.vy<0?1.15:1);k.y+=k.vy*dt;if(k.vy>0)for(const[a,b,u,t]of YERLER)if(t>0&&k.x>=a&&k.x<b&&k.y<u-t&&k.y+1.8>u-t){k.y=Math.max(h,u-t-1.8);k.vy=0}if(k.d==='yer'&&k.y>h+.05&&k.vy<-1.2)gec(k,'hava');
   if(k.y<=h&&k.vy<=0){k.y=h;if(k.vy<-3)olay('in',k);k.vy=0;if(k.d==='hava')gec(k,'yer')}}
  else{if(h>-50){k.y+=Math.min(h-k.y,dt*4.5);if(h-k.y<.01)k.y=h}k.vy=0;if(k.d==='hava')gec(k,'yer')}
- if(k.y<=h+.001&&!(k.x>UCUR[0]&&k.x<UCUR[1])&&!LEVHA.some(([m])=>Math.abs(k.x-m)<1)&&h>-50&&zemin(k.x-.7)>-50&&zemin(k.x+.7)>-50)k.guvenli=k.x;
- if(k.y<(k.x>190?-2.7:-5.5)){olay('uctu',k);k.x=k.guvenli;k.y=zemin(k.x);k.vx=k.vy=k.itme=0;k.koru=1.2;if(k.ad==='aragon'&&--k.can<=0){k.can=1}gec(k,'yer')}
+ if(k.y<=h+.001&&!(k.x>UCUR[0]&&k.x<UCUR[1])&&!LEVHA.some(([m])=>Math.abs(k.x-m)<1)&&h>-50&&!(bastigi(k)?.[4]&2)&&zemin(k.x-.7,k.y)>-50&&zemin(k.x+.7,k.y)>-50){k.guvenli=k.x;k.gy=k.y}
+ if(k.y<(k.x>190&&k.x<690?-2.7:-5.5)){olay('uctu',k);donus(k);k.vx=k.vy=k.itme=0;k.koru=1.2;if(k.ad==='aragon'&&--k.can<=0){k.can=1}gec(k,'yer')}
 }
 /* önünde tutunulacak yükseklikte duvar var mı */
-function duvarVar(k,y){const x=k.x+y*.75;for(const[a,b,u]of YERLER)if(x>=a&&x<b&&u>k.y+1.4&&u<k.y+3.4)return true;return false}
+function duvarVar(k,y){const x=k.x+y*.75;for(const[a,b,u,t,f]of YERLER)if(x>=a&&x<b&&u>k.y+1.4&&u<k.y+3.4&&!(f&1)&&(t===undefined||t>0&&k.y+1.7>u-t||k.x<a||k.x>=b))return true;return false}
 function dal(k,olay){gec(k,'dalis');k.indi=0;k.vurdu=null;k.dal=0;olay('savurb',k)}
 /* siyr: kaçıştan sonra bölüm sonu saldırılarının değmediği süre; art arda basınca kısalır.
    Üstüne gelen dalga ya da süpürme varsa kaçış onun altından geçer (teh: geldiği yön). */
