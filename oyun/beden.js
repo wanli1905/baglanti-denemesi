@@ -117,7 +117,7 @@ export class Beden{
 }
 export const VUR1=st=>parcali(st,0,.14,.13,.33,.19,.44,.25,.54,.44,.86),VUR2=st=>parcali(st,0,.30,.10,.48,.16,.60,.23,.74,.46,1.10);
 const VUR3=st=>parcali(st,0,.42,.16,.68,.24,.84,.31,.98,.62,1.35),HVUR=st=>parcali(st,0,.22,.12,.56,.24,.84,.5,1.0);
-const FIRIL=st=>parcali(st,0,.42,.13,.86,.26,1.14,.39,1.28,.66,1.68),ATIL=st=>parcali(st,0,.26,.05,.40,.15,.58,.27,.74,.46,1.08),KAY=st=>parcali(st,0,.14,.10,.42,.28,.86,.46,1.35),TEKME=st=>parcali(st,0,.30,.13,.50,.25,.64,.36,.86),YATAY=st=>parcali(st,0,.12,.14,.22,.26,.44,.64,.8),DAL0=st=>parcali(st,0,.34,.13,.52,.2,.66),DAL1=st=>parcali(st,0,.80,.4,1.25);
+const FIRIL=st=>parcali(st,0,.42,.13,.86,.26,1.14,.39,1.28,.66,1.68),ATIL=st=>parcali(st,0,.26,.05,.40,.15,.58,.27,.74,.46,1.08),KAY=st=>parcali(st,0,.14,.10,.42,.28,.86,.46,1.35),TEKME=st=>parcali(st,0,.30,.13,.50,.25,.64,.36,.86),YATAY=st=>parcali(st,0,.12,.14,.22,.26,.44,.64,.8),DAL0=st=>parcali(st,0,.34,.13,.52,.2,.66),AGR=st=>parcali(st,0,.10,.30,.30,.52,.42,.64,.68,.72,.82,.98,1.15),DAL1=st=>parcali(st,0,.80,.4,1.25);
 const yumu=u=>{u=sik(u);return u*u*(3-2*u)};
 /* kenara tutunma ve yukarı çekilme: Aragon ve Meri ortak */
 function kenarPoz(b,k,s){b.duz=k.d==='tutun'||k.d==='tirman';b.elG=0;if(k.d==='tutun'){b.elG=Math.min(1,s*9);return['asi',.5]}if(k.d==='tirman'){b.elG=1-yumu((s/.62-.42)/.3);return['tirman',.12+Math.min(1,s/.62)*.52]}return null}
@@ -163,6 +163,8 @@ export class Aragon extends Beden{
   if(ke){[ek,et]=ke;hz=26;if(d==='tutun'){this.topla=.04+.05*Math.sin(t*2.4);eg=-.06}}else if(d==='cek'){ek='savas';et=.3;hz=12;eg=-.34-.05*Math.sin(t*3)*(k.tas||0);this.duz=1}
   else if(d==='duvar'){const u=Math.min(1,s*7);this.zh=-1.62*u;this.yat=.72*u;eg=.12}
   else if(d==='vur4'){ek='v4';et=FIRIL(s);hz=30}else if(d==='atil'){ek=k.kay?'kay':'at';et=k.kay?KAY(s):ATIL(s);hz=34}else if(d==='karsi'){ek='kar';et=TEKME(s);hz=34}
+  else if(d==='agr'){ek='dal';et=AGR(s);hz=32;eg=s<.55?-.22*Math.sin(Math.PI*sik(s/.55)):.34*(1-sik((s-.7)/.28));this.zh=s<.6?.22*Math.sin(Math.PI*sik((s-.2)/.42)):0}
+  else if(d==='drb'){ek='bl';et=.3;hz=36;eg=.52*Math.sin(Math.PI*sik(s/.42))}
   else if(d==='karsi2'){ek='yatayd';et=YATAY(s);hz=30;this.don=-Math.PI*2*yumu(s/.26)*k.yon}
   else if(d==='uyan'){ek='ykalk';et=.25+s*1.32;hz=40}
   else if(d==='hkac'){ek='sic';et=.40+s*.5;hz=34;eg=.62;this.topla=.35}
@@ -176,7 +178,7 @@ export class Aragon extends Beden{
   if(!ek){const q=this.araAl(k,dt);if(q){[ek,et]=q;hz=24}}else this.ov=null;
   const it=k.iten||0;if(it){this.itY=it;this.itX=k.itX;ek=null;this.ov=null}this.itG=(this.itG||0)+((it?1:0)-(this.itG||0))*Math.min(1,dt*(it?9:12));if(d!=='yer')this.itG=0;const iG=this.itG;if(iG>.02){this.duz=1;savas*=1-iG;const n=Math.floor(this.itX*this.itY/ITC*2);if(it&&n!==this.itN){this.itN=n;adim&&adim()}}
   this.durus(k,dt,t,{klip:ek,t:et,hizli:hz,adim,savas:savas*.92,egil:eg+(d==='yar'?.42:0)+(d==='yer'&&this.hv>3&&!yr?.05:0)});if(!['dus','kalk','uyan','kacin','hkac','asir','duvar','tutsak'].includes(d))this.bak(k.bak,dt,t,yr?.06:savas?.030:.018,yr?3.4:savas?3:1.8);kenarEl(this,k);itPoz(this,k,t);if(d==='cek'){const w=Math.min(1,s*6),cx=k.zx,tt=k.tas>=1?t*26:s*6.6,ge=k.tas>=1?.006:.20;['Left','Right'].forEach((e,i)=>{const f=k.tas>=1?Math.sin(tt+i):1-2*((tt/6.283+i*.5)%1),h=V[11].set(cx-.03,k.y+(i?1.42:1.16)+ge*f,.1+(i?.03:-.03));ik(this.K[e+'Arm'],this.K[e+'ForeArm'],this.K[e+'Hand'],h,w,v3(-.4,-1,i?.5:-.5))});this.dis.updateMatrixWorld(true)}this.kivir(1.05-.85*iG);{const g=!!ke||d==='cek'||iG>.35;this.kilic.visible=!g;this.kin.visible=g}
-  this.dis.updateMatrixWorld(true);const on=d==='kalkan'||d==='yar',g=kalkanKur(this,this.kal,on,dt,d==='yar'?1.24:1.12,d==='yar'?.46:.36),K=this.K;
+  this.dis.updateMatrixWorld(true);const on=d==='kalkan'||d==='yar'||d==='drb',g=kalkanKur(this,this.kal,on,dt,d==='yar'||d==='drb'?1.24:1.12,d==='drb'?.40+.42*Math.sin(Math.PI*sik(s/.34)):d==='yar'?.46:.36),K=this.K;
   // sırttaki yer ile koldaki yer arasında
   K.Spine2.getWorldPosition(V[0]);V[0].addScaledVector(this.ileri,-.25);V[0].y+=.06;K.LeftHand.getWorldPosition(V[1]);V[1].addScaledVector(this.ileri,.07);
   this.p.lerpVectors(V[0],V[1],g);this.kal.position.copy(this.p);V[2].copy(this.ileri).multiplyScalar(g>.5?-1:1);V[2].z-=g>.5?.75:0;V[2].y+=g>.5?0:.12;V[2].normalize();
