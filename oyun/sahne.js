@@ -115,7 +115,7 @@ export class Sahne{
  /* f 0..1: gök kararır, ışık kısılır; ada sisle örtülür */
  firtina(f,ada){if(!ada){const A=RENK[2],B=RENK.f;for(const[u,q]of[[U.uGs,'gs'],[U.uGk,'gk'],[U.uUzA,'a'],[U.uUzU,'u'],[U.uKrn,'k']])u.value.set(...A[q].map((v,i)=>v+(B[q][i]-v)*f))}this.gun.intensity=3.05-1.15*f;this.hem.intensity=.62-.10*f;U.uSis.value.z=f*.52;for(const m of[this.gok,this.dag])m.material.uniforms.n.value=f;if(ada)this.dag.material.uniforms.k.value=.72;else this.dag.material.uniforms.k.value=.42}
  guncelle(t,kx,ky,kam){U.uZaman.value=t;if(Math.abs(kx-this.kx)>2){this.kx=kx;Sahne.yakin(this.av,kx)}const g=this.gun;const ax=Math.round(kx*4)/4;g.position.set(ax-9.5,ky+13.5,11.5);g.target.position.set(ax+1.5,ky+.6,-3.4);g.target.updateMatrixWorld();
-  this.gok.position.x=kam.x*.93+4;this.dag.position.x=this.yer>1?kam.x+6:kam.x*.80+9;
+  this.gok.position.x=kam.x+4-.07*(kam.x-(kam.x>400?525:0));this.dag.position.x=this.yer>1?kam.x+6:kam.x*.80+9;
   const s=[...this.alev].sort((a,b)=>Math.abs(a.p.x-kx)-Math.abs(b.p.x-kx));for(let i=0;i<3;i++){const a=s[i];U.uLamba.value[i].set(a.p.x,a.p.y,a.p.z+.3,.55+.10*Math.sin(t*11+a.p.x)+.07*Math.sin(t*23.7+a.p.x*2))}
   for(const a of this.alev)a.m.quaternion.copy(kam.quaternion??a.m.quaternion)}
 }
