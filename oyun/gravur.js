@@ -110,16 +110,16 @@ export function gravur({renk=0xffffff,map=null,bordo=0,parla=0,koyu=1,karakter=f
 /* son geçiş: derinlikten kenar mürekkebi, kâğıt dokusu, köşe karartma */
 export class Baski{
  constructor(R){this.R=R;this.h=new THREE.WebGLRenderTarget(2,2,{samples:4,depthBuffer:true});this.h.depthTexture=new THREE.DepthTexture(2,2,THREE.UnsignedIntType);
-  this.m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{s:{value:this.h.texture},d:{value:this.h.depthTexture},px:{value:new THREE.Vector2()},yf:{value:new THREE.Vector2(.5,120)},kal:{value:1},kan:{value:0},kar:{value:0},kay:{value:new THREE.Vector2()},parla:{value:0},hz:{value:0},to:{value:0},kl:{value:1},od:{value:9}},
+  this.m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{s:{value:this.h.texture},d:{value:this.h.depthTexture},px:{value:new THREE.Vector2()},yf:{value:new THREE.Vector2(.5,120)},kal:{value:1},kan:{value:0},kar:{value:0},kay:{value:new THREE.Vector2()},parla:{value:0},hz:{value:0},to:{value:0},kl:{value:1},uzb:{value:.8},od:{value:9}},
   vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader:`precision highp float;precision highp sampler2D;varying vec2 v;uniform sampler2D s,d;uniform vec2 px,yf,kay;uniform float kal,kan,kar,parla,hz,to,kl,od;
   float z(vec2 p){float q=texture2D(d,p).x*2.-1.;return 2.*yf.x*yf.y/(yf.y+yf.x-q*(yf.y-yf.x));}
-  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  uniform float uzb;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float g(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   void main(){vec4 c4=texture2D(s,v);vec3 c=c4.rgb;float gz=smoothstep(.25,.75,c4.a);/* saydamlığı 0 yazılan (gerçekçi) gövdeye mürekkep çizilmez */vec2 e=px*kal;float o=z(v);float bl=0.,ao=0.,kv=0.;
    if(kl>.5){
     // odak dışı: çok yakın ve çok uzak hafifçe yumuşar, göz oyun düzleminde kalır
-    bl=max(smoothstep(od+24.,od+70.,o)*.8,smoothstep(od-3.4,od-6.2,o));
+    bl=max(smoothstep(od+24.,od+70.,o)*uzb,smoothstep(od-3.4,od-6.2,o));
     if(bl>.02){vec2 r2=e*2.7*bl;c=(c+texture2D(s,v+r2*vec2(1.,.2)).rgb+texture2D(s,v+r2*vec2(-.9,.45)).rgb+texture2D(s,v+r2*vec2(.3,-1.)).rgb+texture2D(s,v+r2*vec2(-.35,.95)).rgb+texture2D(s,v+r2*vec2(.75,.7)).rgb+texture2D(s,v+r2*vec2(-.7,-.7)).rgb+texture2D(s,v+r2*vec2(.05,-.45)).rgb)/8.;}
     // değen yerler koyulaşır, dışbükey kenarlar ışık yakalar
     vec2 en=vec2(px.x/px.y,1.)*1.87/o;float yk=1.-smoothstep(13.,36.,o);
