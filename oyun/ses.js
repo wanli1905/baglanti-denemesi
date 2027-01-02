@@ -146,3 +146,7 @@ export const donguDik=async ad=>{const d=DN[ad],r=d.b.sampleRate,O=new OfflineAu
 export const sesDurum=()=>({hal:ac?ac.state:'',an:an?an.ad:'',anYuk:Object.keys(AN).filter(k=>AN[k].b),kis:MB?MB.gain.value:1,tema,sahne:SH,rm,sv:mz?mz.sv:0,parca:Object.fromEntries(Object.entries(PR).map(([k,p])=>[k,[+p.g.gain.value.toFixed(3),!p.a.paused]])),dongu:Object.fromEntries(Object.entries(DN).map(([k,d])=>[k,{v:d.s?+d.g.gain.value.toFixed(3):0,cal:!!d.s,yer:d.s?donguYer(d):d.yer,bas:d.bas,n:d.n}]))});
 /* film geçişinin sesi: kayıt henüz çözülmediyse 0,6 sn'ye kadar beklenir, sonra vazgeçilir */
 export function filmSes(a,k=12){if(!ac)return;if(ac.state==='running'&&ORN[ESLE[a][0]]){ornCal(a);return}if(k>0)setTimeout(()=>filmSes(a,k-1),50)}
+
+/* gizli oda, ışık basamağı, tablet parçası */
+Object.assign(CAL,{kkapi(){n(110,60,1.3,.7,.7,'lowpass');for(let i=0;i<7;i++)n(900-i*70,240,.09,.16,1.2,'bandpass',.1+i*.11);for(const[i,f]of[523,784,1046].entries())o(f,f*1.003,1.1,.06,'sine',.25+i*.12)},kbas(){CAL.tas()},
+ kparca(){for(const[i,f]of[659,880,1175,1568].entries())o(f,f*1.002,1.2,.085,'sine',i*.09);n(3600,1800,.25,.12,2)}});
