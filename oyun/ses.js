@@ -110,7 +110,8 @@ let ort=null;export function ortam(ad){if(!ac||ac.state!=='running'||(ort?ort.ad
  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=q.b;s.loop=true;s.loopStart=q.bas+.03;s.loopEnd=q.b.duration-.06;g.gain.value=0;g.gain.setTargetAtTime(.55,ac.currentTime,.8);s.connect(g).connect(ana);s.start(0,q.bas+.03);ort={ad,s,g}}
 /* ---- anlatım ve döngü müzikleri (1.1.2027) ---- */
 /* bütün müzik tek düğümden geçer: anlatım sürerken üçte bire iner */
-let MB=null;function mbus(){if(!MB){MB=ac.createGain();MB.connect(ana)}return MB}
+let MB=null,MK=null,mAcik=true;function mkap(){if(!MK){MK=ac.createGain();MK.gain.value=mAcik?1:0;MK.connect(ana)}return MK}function mbus(){if(!MB){MB=ac.createGain();MB.connect(mkap())}return MB}
+export function muzikKis(v){mAcik=v;if(MK)MK.gain.setTargetAtTime(v?1:0,ac.currentTime,.08)}
 const muzKis=v=>{if(ac)mbus().gain.setTargetAtTime(v?.33:1,ac.currentTime,v?.1:.28)};
 export const sesDurdu=()=>durdu;
 const coz=ad=>fetch('ses/'+ad+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)));
